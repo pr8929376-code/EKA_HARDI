@@ -266,6 +266,15 @@
     @media(max-width:1200px){.workspace{grid-template-columns:230px minmax(0,1fr) 280px}.brand{min-width:245px;font-size:18px}.topbar{gap:14px}.paper{width:740px}}
     @media(max-width:900px){.workspace{grid-template-columns:210px minmax(380px,1fr)}.right{display:none}.brand{min-width:220px}}
 
+
+    .mini-actions{display:flex;flex-direction:column;gap:6px}
+    .mini-actions button{min-height:32px;padding:5px 8px;text-align:left}
+    .component-list .component,.quick-list .quick{cursor:pointer}
+    .component-list .component:active,.quick-list .quick:active,.tool:active{transform:translateY(1px)}
+    .paper img{max-width:100%}
+    .paper table{max-width:100%}
+    @media(max-width:680px){.workspace{grid-template-columns:190px minmax(360px,1fr)}.topbar{overflow-x:auto}.bottom{overflow-x:auto}.status{white-space:nowrap}}
+
   </style>
 </head>
 <body>
@@ -302,7 +311,7 @@
         <button class="quick">Surat Umum</button>
         <button class="quick">Surat Undangan</button>
         <button class="quick">Surat Keterangan</button>
-        <button class="quick">Surat Tugas</button>
+        <button class="quick">Surat Tugas</button><button class="quick">Surat Pengantar</button>
       </div>
     </aside>
     <section class="editor" aria-label="Area kerja dokumen">
@@ -350,7 +359,7 @@
       <section class="panel"><h3>Spasi</h3><div class="setting-row"><label for="lineSpacing">Jarak Baris</label><select id="lineSpacing"><option value="1.15">1,15</option><option value="1">1,0</option><option value="1.5">1,5</option><option value="2">2,0</option></select></div><div class="setting-row"><label for="paragraphBefore">Sebelum (pt)</label><input id="paragraphBefore" type="number" min="0" max="100" value="0"></div><div class="setting-row"><label for="paragraphAfter">Sesudah (pt)</label><input id="paragraphAfter" type="number" min="0" max="100" value="6"></div></section>
       <section class="panel"><h3>Indentasi</h3><div class="setting-row"><label for="indentLeft">Kiri</label><input id="indentLeft" type="number" min="0" max="10" step="0.1" value="0"></div><div class="setting-row"><label for="indentRight">Kanan</label><input id="indentRight" type="number" min="0" max="10" step="0.1" value="0"></div></section>
       <section class="panel"><h3>Titik Rata (Tab Stop)</h3><table class="tab-table"><tr><th>Posisi (cm)</th><th>Jenis</th></tr><tr><td>3,00</td><td>Titik-titik (……)</td></tr><tr><td>8,00</td><td>Titik-titik (……)</td></tr></table></section>
-      <section class="panel"><h3>Kop Surat</h3><input id="crestFile" type="file" accept="image/*" hidden><div class="crest-card"><div class="crest-preview" id="crestPreview" aria-label="Pratinjau lambang daerah">♜</div><div class="mini-actions"><button type="button" id="changeCrest">♧ &nbsp;Ganti Gambar</button><button type="button" id="removeCrest">▤ &nbsp;Hapus</button></div></div></section>
+      <section class="panel"><h3>Kop Surat</h3><input id="crestFile" type="file" accept="image/*" hidden><div class="crest-card"><div class="crest-preview" id="crestPreview" aria-label="Pratinjau lambang daerah">♜</div><div class="mini-actions"><button type="button" id="changeCrest">♧ &nbsp;Ganti Gambar</button><button type="button" id="sizeCrest">↔ &nbsp;Atur Ukuran</button><button type="button" id="removeCrest">▤ &nbsp;Hapus</button></div></div></section>
       <section class="panel"><h3>Tanda Tangan &amp; Stempel</h3><div class="signature-tools">
         <label for="signatureCount">Jumlah kolom tanda tangan</label><select id="signatureCount"><option value="1">1 pejabat</option><option value="2">2 pejabat</option><option value="3" selected>3 pejabat</option><option value="4">4 pejabat</option></select>
         <label for="signerSelect">Kolom pejabat yang diatur</label><select id="signerSelect"><option value="0">Camat</option><option value="1">Ketua BPD</option><option value="2">Kepala Desa</option></select>
@@ -428,6 +437,13 @@
           const data = await readImage(picker.files && picker.files[0]);
           [preview, documentCrest].forEach(target => showImage(target, data, "Lambang daerah"));
         } catch (error) { alert(error.message); }
+      });
+      document.getElementById("sizeCrest").addEventListener("click", () => {
+        const current = parseInt(documentCrest.style.width,10) || 76;
+        const value = window.prompt("Lebar lambang pada kop surat (piksel):",String(current));
+        if (value === null) return;
+        const size = Math.max(35,Math.min(160,Number(value)||current));
+        [documentCrest,preview].forEach(target => { target.style.width=size+"px"; target.style.height=Math.round(size*1.15)+"px"; target.style.margin="auto"; });
       });
       document.getElementById("removeCrest").addEventListener("click", () => {
         preview.textContent = "♜";
@@ -745,7 +761,10 @@
         rememberSelection();
       });
       document.getElementById("lineSpacing").addEventListener("change", event => {
-        editor.style.lineHeight = event.target.value;
+        const block = selectedParagraph();
+        if (block) block.style.lineHeight = event.target.value;
+        else editor.style.lineHeight = event.target.value;
+        rememberSelection();
       });
       const selectedParagraph = () => {
         restoreSelection();
@@ -839,6 +858,13 @@
         if (templateDialog.open) templateDialog.close();
         editor.focus();
       }));
+      const refreshPageCount = () => {
+        const pageHeight = paperSize.value === "f4" ? 1247 : paperSize.value === "letter" ? 1054 : 1122;
+        const contentHeight = Math.max(paper.scrollHeight,paper.clientHeight);
+        const count = Math.max(1,Math.ceil(contentHeight/pageHeight));
+        document.getElementById("pageStatus").textContent = "Halaman: " + count + " dari " + count;
+      };
+      editor.addEventListener("input",refreshPageCount);
       const renderDocuments = () => {
         const list = document.getElementById("documentsList");
         list.replaceChildren();
@@ -892,7 +918,7 @@
         editor.focus();
       });
       document.querySelectorAll(".quick").forEach((button,index) => button.addEventListener("click", () => {
-        const keys = ["umum","undangan","keterangan","tugas"];
+        const keys = ["umum","undangan","keterangan","tugas","pengantar"];
         const target = document.querySelector('[data-template="' + keys[index] + '"]');
         if (target) target.click();
         else openDialog(templateDialog);
@@ -927,6 +953,7 @@
         const sizeNames = {a4:"A4 (21,0 × 29,7 cm)",f4:"F4 (21,5 × 33,0 cm)",letter:"Letter (21,6 × 27,9 cm)"};
         document.getElementById("sizeStatus").textContent = "Ukuran: " + (sizeNames[paperSize.value] || sizeNames.a4) + (orientation.value === "landscape" ? " · Lanskap" : "");
         document.getElementById("marginStatus").textContent = "Margin: Kiri " + margin("marginLeft") + " cm · Kanan " + margin("marginRight") + " cm · Atas " + margin("marginTop") + " cm · Bawah " + margin("marginBottom") + " cm";
+        refreshPageCount();
       });
     })();
   </script>
