@@ -721,6 +721,80 @@ html.force-mobile .editor>.page-stage>.paper{
       .crest{box-shadow:none!important}
     }
 
+
+/* FINAL RESPONSIVE POLISH — desktop reference + reliable touch layout */
+:root{--navy:#12396d;--blue:#1765d7}
+.paper{font-family:"Times New Roman",Times,serif!important;font-size:12pt!important;line-height:1.15!important}
+.paper [contenteditable],.paper p,.paper td,.paper th,.paper .head-copy{font-family:"Times New Roman",Times,serif!important}
+.letterhead{display:block!important;position:relative!important;width:100%!important;min-height:104px!important;box-sizing:border-box!important}
+.letterhead .crest{position:absolute!important;left:0!important;top:50%!important;transform:translateY(-50%)!important;width:76px!important;min-width:76px!important;height:82px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;white-space:normal!important;word-break:keep-all!important;overflow-wrap:normal!important;line-height:1.15!important;font-size:15px!important;letter-spacing:-.35px!important;padding:3px!important;box-sizing:border-box!important}
+.letterhead .head-copy{display:block!important;width:100%!important;max-width:100%!important;margin:0 auto!important;padding:0 4px!important;text-align:center!important;box-sizing:border-box!important}
+.letterhead .head-copy .address{text-align:center!important}
+@media screen and (max-width:1100px){
+ html,body{width:100%!important;max-width:100%!important;min-width:320px!important;overflow-x:hidden!important;overflow-y:auto!important}
+ .app{display:grid!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:100vh!important;grid-template-rows:auto auto auto!important;overflow:visible!important}
+ .topbar{position:sticky!important;top:0!important;z-index:30!important;display:flex!important;width:100%!important;min-width:0!important;height:auto!important;min-height:54px!important;padding:6px 10px!important;gap:9px!important;overflow-x:auto!important;white-space:nowrap!important}
+ .brand{flex:0 0 auto!important;min-width:max-content!important;font-size:15px!important}
+ .brand-mark{flex:0 0 28px!important;width:28px!important;height:30px!important}
+ .main-nav{display:flex!important;flex:0 0 auto!important;gap:4px!important}
+ .nav-btn{height:34px!important;padding:0 8px!important;font-size:11px!important}
+ .top-actions{display:flex!important;flex:0 0 auto!important;margin-left:auto!important;gap:3px!important}
+ .workspace{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;overflow:visible!important}
+ .workspace>.left{display:block!important;grid-column:1!important;grid-row:1!important;width:100%!important;max-width:100%!important;min-width:0!important;max-height:190px!important;padding:8px 10px!important;overflow-x:auto!important;overflow-y:auto!important;border:0!important;border-bottom:1px solid #d7deea!important}
+ .left .new-doc{height:35px!important;margin:0 0 7px!important}
+ .left .side-heading{font-size:11px!important;margin:5px 0!important}
+ .left .component-list,.left .quick-list{display:flex!important;flex-flow:row nowrap!important;width:max-content!important;max-width:none!important;gap:6px!important;overflow:visible!important}
+ .left .component,.left .quick{flex:0 0 auto!important;width:auto!important;min-width:max-content!important;height:33px!important;padding:0 9px!important;font-size:11px!important;white-space:nowrap!important}
+ .left .side-divider{margin:7px -10px!important}
+ .workspace>.editor{display:grid!important;grid-column:1!important;grid-row:2!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:44px 18px auto!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;overflow:visible!important}
+ .editor>.toolbar,.editor>.ruler,.editor>.page-stage{grid-column:1!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+ .editor>.toolbar{height:44px!important;padding:0 6px!important;overflow-x:auto!important}
+ .editor>.ruler{height:18px!important}
+ .editor>.page-stage{display:flex!important;justify-content:center!important;align-items:flex-start!important;height:auto!important;min-height:0!important;padding:8px!important;overflow:visible!important}
+ .page-stage>.paper{display:block!important;flex:0 0 calc(100% - 4px)!important;width:calc(100% - 4px)!important;min-width:0!important;max-width:calc(100% - 4px)!important;height:auto!important;min-height:0!important;margin:0 auto!important;padding:18px 14px 24px!important;box-sizing:border-box!important;zoom:1!important;transform:none!important;overflow-wrap:anywhere!important}
+ .paper>.letterhead,.paper>.double-rule,.paper>.date,.paper>.recipient-grid,.paper>.body-copy,.paper>.signatures{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+ .paper>.letterhead{min-height:92px!important}
+ .paper>.letterhead .crest{width:64px!important;min-width:64px!important;height:70px!important;font-size:12px!important}
+ .paper>.letterhead .head-copy{padding-left:0!important;font-size:clamp(12px,2.2vw,18px)!important;line-height:1.12!important}
+ .paper>.letterhead .head-copy .address{font-size:clamp(9px,1.5vw,12px)!important;line-height:1.2!important}
+ .paper>.recipient-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;font-size:clamp(9px,1.6vw,12px)!important}
+ .paper>.recipient-grid table{width:100%!important;table-layout:fixed!important}
+ .paper>.body-copy{margin:8px 0 0!important;padding:0!important;font-size:clamp(10px,1.8vw,13px)!important;overflow-wrap:anywhere!important}
+ .paper>.body-copy p{max-width:100%!important;overflow-wrap:anywhere!important}
+ .paper>.fields{width:100%!important;max-width:100%!important;margin:0 0 10px!important;table-layout:fixed!important}
+ .paper>.signatures{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;margin-top:16px!important}
+ .paper .sign-role,.paper .sign-name,.paper .sign-id{font-size:clamp(8px,1.5vw,11px)!important;overflow-wrap:anywhere!important}
+ .paper .sign-space{height:54px!important}
+ .workspace>.right{display:block!important;grid-column:1!important;grid-row:3!important;width:100%!important;max-width:100%!important;min-width:0!important;max-height:none!important;overflow:visible!important;border:0!important;border-top:1px solid #d7deea!important}
+ .right .right-tabs{position:sticky!important;top:54px!important;z-index:10!important}
+ .right .panel{padding:12px!important}
+ .bottom{position:sticky!important;bottom:0!important;z-index:25!important;display:flex!important;flex-wrap:nowrap!important;width:100%!important;max-width:100%!important;min-height:52px!important;height:auto!important;padding:5px 8px!important;gap:6px!important;overflow-x:auto!important;background:#fff!important}
+ .status{display:none!important}
+ .bottom-spacer{display:none!important}
+ .zoom,.bottom-btn{flex:0 0 auto!important}
+}
+@media screen and (max-width:520px){
+ .brand{font-size:13px!important}
+ .nav-btn{font-size:10px!important;padding:0 6px!important}
+ .workspace>.left{max-height:174px!important}
+ .page-stage>.paper{padding:15px 10px 20px!important}
+ .paper>.letterhead{min-height:84px!important}
+ .paper>.letterhead .crest{width:54px!important;min-width:54px!important;height:60px!important;font-size:10px!important}
+ .paper>.recipient-grid{font-size:9px!important;gap:5px!important}
+ .paper>.body-copy{font-size:10px!important}
+ .paper>.signatures{gap:2px!important}
+ .paper .sign-role,.paper .sign-name,.paper .sign-id{font-size:8px!important}
+ .right .panel{padding:9px!important}
+}
+@media print{
+ @page{size:215mm 330mm;margin:0}
+ html,body{width:215mm!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important}
+ .app,.workspace,.editor,.page-stage{display:block!important;width:215mm!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
+ .paper{display:block!important;box-sizing:border-box!important;width:var(--paper-width,215mm)!important;min-width:var(--paper-width,215mm)!important;max-width:var(--paper-width,215mm)!important;min-height:var(--paper-height,330mm)!important;height:auto!important;margin:0!important;padding:var(--paper-padding-top,25mm) var(--paper-padding-right,30mm) var(--paper-padding-bottom,25mm) var(--paper-padding-left,30mm)!important;box-shadow:none!important;border:0!important;zoom:1!important;transform:none!important;overflow:visible!important;font-family:"Times New Roman",Times,serif!important;font-size:12pt!important;color:#000!important}
+ .paper .signatures{break-inside:avoid;page-break-inside:avoid}
+ .paper img{max-width:100%;object-fit:contain}
+}
+
 </style>
 </head>
 <body>
@@ -824,7 +898,7 @@ html.force-mobile .editor>.page-stage>.paper{
         <button type="button" class="upload-btn" id="centerStamp">Atur posisi stempel ke tengah</button>
         <button type="button" class="upload-btn" id="removeSignature">Hapus tanda tangan pejabat</button><button type="button" class="upload-btn" id="removeStamp">Hapus stempel pejabat</button>
         <div class="tool-note">Pilih kolom pejabat terlebih dahulu. Ukuran dan posisi diterapkan pada pejabat terpilih. Gambar disematkan ke dokumen sehingga ikut tersimpan pada draf dan hasil cetak/PDF.</div>
-      </div></section></div><div id="pagePanel" role="tabpanel" aria-labelledby="pageTab" hidden><section class="panel"><h3>Ukuran Kertas</h3><div class="setting-row"><label for="paperSize">Ukuran</label><select id="paperSize"><option value="a4" selected>A4 (21,0 × 29,7 cm)</option><option value="f4">F4 (21,5 × 33,0 cm)</option><option value="letter">Letter (21,6 × 27,9 cm)</option></select></div><div class="setting-row"><label for="orientation">Orientasi</label><select id="orientation"><option value="portrait">Potret</option><option value="landscape">Lanskap</option></select></div></section><section class="panel"><h3>Margin Halaman</h3><div class="setting-row"><label for="marginTop">Atas (cm)</label><input id="marginTop" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginRight">Kanan (cm)</label><input id="marginRight" type="number" min="0" max="10" step="0.1" value="3"></div><div class="setting-row"><label for="marginBottom">Bawah (cm)</label><input id="marginBottom" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginLeft">Kiri (cm)</label><input id="marginLeft" type="number" min="0" max="10" step="0.1" value="3"></div><button type="button" class="bottom-btn primary" id="applyPageSettings">Terapkan Pengaturan</button></section></div>
+      </div></section></div><div id="pagePanel" role="tabpanel" aria-labelledby="pageTab" hidden><section class="panel"><h3>Ukuran Kertas</h3><div class="setting-row"><label for="paperSize">Ukuran</label><select id="paperSize"><option value="a4">A4 (21,0 × 29,7 cm)</option><option value="f4" selected>F4 (21,5 × 33,0 cm)</option><option value="letter">Letter (21,6 × 27,9 cm)</option></select></div><div class="setting-row"><label for="orientation">Orientasi</label><select id="orientation"><option value="portrait">Potret</option><option value="landscape">Lanskap</option></select></div></section><section class="panel"><h3>Margin Halaman</h3><div class="setting-row"><label for="marginTop">Atas (cm)</label><input id="marginTop" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginRight">Kanan (cm)</label><input id="marginRight" type="number" min="0" max="10" step="0.1" value="3"></div><div class="setting-row"><label for="marginBottom">Bawah (cm)</label><input id="marginBottom" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginLeft">Kiri (cm)</label><input id="marginLeft" type="number" min="0" max="10" step="0.1" value="3"></div><button type="button" class="bottom-btn primary" id="applyPageSettings">Terapkan Pengaturan</button></section></div>
     </aside>
   </main>
   <footer class="bottom">
@@ -1447,29 +1521,34 @@ html.force-mobile .editor>.page-stage>.paper{
 </script>
 
 <script>
-/* F4 MOBILE PREVIEW: ukur lebar nyata kertas lalu tetapkan tinggi rasio 215:330 */
+/* MOBILE PAGE PREVIEW: keep the selected paper proportion without clipping document content */
 (function(){
-  function fitF4Preview(){
+  function fitSelectedPage(){
     if(!document.documentElement.classList.contains('force-mobile')) return;
     var paper=document.querySelector('.page-stage > .paper');
-    if(!paper) return;
+    var size=document.getElementById('paperSize');
+    var orientation=document.getElementById('orientation');
+    if(!paper||!size) return;
+    var dims={a4:[210,297],f4:[215,330],letter:[216,279]};
+    var pair=dims[size.value]||dims.f4;
+    if(orientation&&orientation.value==='landscape') pair=[pair[1],pair[0]];
     var width=paper.getBoundingClientRect().width;
     if(width>0){
-      var height=width*(330/215);
-      paper.style.setProperty('height',height+'px','important');
-      paper.style.setProperty('min-height',height+'px','important');
+      var minHeight=width*(pair[1]/pair[0]);
+      paper.style.setProperty('height','auto','important');
+      paper.style.setProperty('min-height',minHeight+'px','important');
       paper.style.setProperty('max-height','none','important');
-      paper.style.setProperty('aspect-ratio','215 / 330','important');
+      paper.style.setProperty('aspect-ratio',pair[0]+' / '+pair[1],'important');
     }
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fitF4Preview);
-  else fitF4Preview();
-  window.addEventListener('load',fitF4Preview);
-  window.addEventListener('resize',fitF4Preview);
-  window.addEventListener('orientationchange',function(){setTimeout(fitF4Preview,120);});
-  setTimeout(fitF4Preview,250);
-  setTimeout(fitF4Preview,900);
-})();
-</script>
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fitSelectedPage);
+  else fitSelectedPage();
+  window.addEventListener('load',fitSelectedPage);
+  window.addEventListener('resize',fitSelectedPage);
+  window.addEventListener('orientationchange',function(){setTimeout(fitSelectedPage,150);});
+  document.addEventListener('change',function(event){if(event.target&&['paperSize','orientation'].includes(event.target.id))setTimeout(fitSelectedPage,0);});
+  setTimeout(fitSelectedPage,300);
+  setTimeout(fitSelectedPage,1000);
+})();</script>
 </body>
 </html>
