@@ -1481,10 +1481,11 @@ html.force-mobile .editor>.page-stage>.paper{
 
         const exportCSS = `
           /* Lock the physical PDF sheet to the selected paper size (F4 = 215 × 330 mm). */
-          @page { size: ${pageWidth}mm ${pageHeight}mm; margin:0; }
+          /* Physical page dimensions for the PDF */
+          @page { size: ${pageWidth}mm ${pageHeight}mm; margin: 0mm; }
           @media print {
-            @page { size: ${pageWidth}mm ${pageHeight}mm; margin:0; }
-            html, body { width:${pageWidth}mm!important; height:${pageHeight}mm!important; }
+            html, body { width:${pageWidth}mm!important; margin:0!important; padding:0!important; }
+            .paper { width:${pageWidth}mm!important; height:${pageHeight}mm!important; }
           }
           /* Do not give html/body a fixed physical height: mobile Chrome can paginate
              that height a second time when its print dialog applies its own paper size. */
@@ -1517,7 +1518,7 @@ html.force-mobile .editor>.page-stage>.paper{
           return;
         }
 
-        const html = "<!doctype html><html lang='id'><head><meta charset='utf-8'><meta name='viewport' content='width=1024,initial-scale=1'><meta name='color-scheme' content='light'><title>Surat Resmi</title>" + links + "<style>" + css + "\\n" + exportCSS + "</style></head><body>" + paper.outerHTML + "</body></html>";
+        const html = "<!doctype html><html lang='id'><head><meta charset='utf-8'><meta name='viewport' content='width=1024,initial-scale=1'><meta name='color-scheme' content='light'><title>Surat_Resmi_F4_215x330mm</title>" + links + "<style>" + css + "\\n" + exportCSS + "</style></head><body>" + paper.outerHTML + "</body></html>";
         try {
           printWindow.document.open();
           printWindow.document.write(html);
@@ -1545,8 +1546,9 @@ html.force-mobile .editor>.page-stage>.paper{
               printContent.style.transform = "scale(" + scale + ")";
               // Re-assert the requested page dimensions immediately before invoking print.
               const pageRule = printWindow.document.createElement("style");
-              pageRule.textContent = "@page { size: " + pageWidth + "mm " + pageHeight + "mm; margin: 0; } @media print { @page { size: " + pageWidth + "mm " + pageHeight + "mm; margin: 0; } }";
+              pageRule.textContent = "@page { size: " + pageWidth + "mm " + pageHeight + "mm; margin: 0mm; }";
               printWindow.document.head.appendChild(pageRule);
+              printWindow.document.title = "Surat_Resmi_" + sizeKey.toUpperCase() + "_" + pageWidth + "x" + pageHeight + "mm";
               printWindow.focus();
               setTimeout(() => {
                 try { printWindow.print(); }
@@ -1564,7 +1566,7 @@ html.force-mobile .editor>.page-stage>.paper{
             document.getElementById("printDocument").addEventListener("click", printLetterOnly);
       document.getElementById("exportPdfButton").addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); printLetterOnly(); });
       document.querySelector(".bottom-btn.primary:not(#applyPageSettings)").addEventListener("click", saveCurrentDocument);
-      document.getElementById("helpButton").addEventListener("click", () => alert("Panduan singkat: pilih template di menu Template, ubah isi pada kertas A4, atur pejabat dan stempel di panel Format, lalu Simpan atau Cetak. Ukuran bawaan kertas F4 (21,5 × 33 cm); untuk PDF pilih Simpan sebagai PDF pada dialog cetak."));
+      document.getElementById("helpButton").addEventListener("click", () => alert("Panduan singkat: pilih template di menu Template, ubah isi pada kertas A4, atur pejabat dan stempel di panel Format, lalu Simpan atau Cetak. Ukuran bawaan kertas F4 (21,5 × 33 cm). Saat ekspor PDF, pastikan ukuran kertas pada dialog cetak juga F4 atau ukuran khusus 215 × 330 mm; pilihan A4 akan menghasilkan PDF A4."));
       document.getElementById("accountButton").addEventListener("click", () => openDialog(document.getElementById("settingsDialog")));
       const templateDialog = document.getElementById("templateDialog");
       const documentsDialog = document.getElementById("documentsDialog");
