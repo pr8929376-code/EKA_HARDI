@@ -1901,8 +1901,7 @@ html.force-mobile .editor>.page-stage>.paper{
           return;
         }
 
-        const html = "<!doctype html><html lang='id'><head><meta charset='utf-8'><meta name='viewport' content='width=1024,initial-scale=1'><meta name='color-scheme' content='light'><title>Surat_Resmi_F4_215x330mm</title>" + links + "<style>" + css + "\\n" + exportCSS + "
-      </style></head><body>" + paper.outerHTML + "</body></html>";
+        const html = "<!doctype html><html lang='id'><head><meta charset='utf-8'><meta name='viewport' content='width=1024,initial-scale=1'><meta name='color-scheme' content='light'><title>Surat_Resmi_F4_215x330mm</title>" + links + "<style>" + css + "\\n" + exportCSS + "</style></head><body>" + paper.outerHTML + "</body></html>";
         try {
           printWindow.document.open();
           printWindow.document.write(html);
