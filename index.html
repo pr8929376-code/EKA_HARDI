@@ -277,9 +277,9 @@
 
 
     /* Standar naskah korespondensi pemerintahan */
-    .paper{font-family:Arial,sans-serif;font-size:12pt;color:#111;line-height:1.15}
-    .paper [contenteditable],.paper p,.paper td,.paper th{font-family:Arial,sans-serif}
-    .paper .head-copy{font-family:Arial,sans-serif}
+    .paper{font-family:"Times New Roman",Times,serif;font-size:12pt;color:#111;line-height:1.15}
+    .paper [contenteditable],.paper p,.paper td,.paper th{font-family:"Times New Roman",Times,serif}
+    .paper .head-copy{font-family:"Times New Roman",Times,serif}
     .top-actions button{border:0;background:transparent;color:#fff;font-size:23px;cursor:pointer;width:36px;height:36px;border-radius:8px}
     .top-actions button:hover{background:#ffffff20}
     .toolbar .tool{min-width:32px}
@@ -288,7 +288,7 @@
     .paper table{font-size:inherit}
     @media print{
       @page{size:A4;margin:0}
-      .paper{font-family:Arial,sans-serif;font-size:12pt;box-shadow:none}
+      .paper{font-family:"Times New Roman",Times,serif;font-size:12pt;box-shadow:none}
       .paper .signatures{break-inside:avoid}
     }
 
@@ -386,8 +386,8 @@
 
 
 /* F4 vector print */
-@page{size:215mm 330mm;margin:0}
-@media print{html,body{width:215mm!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important}.app,.workspace,.editor,.page-stage{display:block!important;width:215mm!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}.paper{display:block!important;box-sizing:border-box!important;width:var(--paper-width,215mm)!important;min-width:var(--paper-width,215mm)!important;max-width:var(--paper-width,215mm)!important;min-height:var(--paper-height,330mm)!important;height:auto!important;margin:0!important;padding:var(--paper-padding-top,25mm) var(--paper-padding-right,30mm) var(--paper-padding-bottom,25mm) var(--paper-padding-left,30mm)!important;box-shadow:none!important;border:0!important;zoom:1!important;transform:none!important;overflow:visible!important;font-family:"Times New Roman",Times,serif!important;font-size:12pt!important;color:#000!important}.paper .signatures{break-inside:avoid;page-break-inside:avoid}.paper img{max-width:100%;object-fit:contain}}
+@page{size:210mm 297mm;margin:0}
+@media print{html,body{width:210mm!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important}.app,.workspace,.editor,.page-stage{display:block!important;width:210mm!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}.paper{display:block!important;box-sizing:border-box!important;width:var(--paper-width,210mm)!important;min-width:var(--paper-width,215mm)!important;max-width:var(--paper-width,215mm)!important;min-height:var(--paper-height,297mm)!important;height:auto!important;margin:0!important;padding:var(--paper-padding-top,25mm) var(--paper-padding-right,30mm) var(--paper-padding-bottom,25mm) var(--paper-padding-left,30mm)!important;box-shadow:none!important;border:0!important;zoom:1!important;transform:none!important;overflow:visible!important;font-family:"Times New Roman",Times,serif!important;font-size:12pt!important;color:#000!important}.paper .signatures{break-inside:avoid;page-break-inside:avoid}.paper img{max-width:100%;object-fit:contain}}
 
 /* Kop surat: pusatkan teks terhadap lebar kertas, bukan kolom di samping logo */
 .letterhead{display:block!important;position:relative!important;width:100%!important;min-height:100px!important;box-sizing:border-box!important}
@@ -943,7 +943,25 @@ html.force-mobile .editor>.page-stage>.paper{
   .paper .sign-role,.paper .sign-name,.paper .sign-id{font-size:8px}
 }
 
-</style>
+
+    /* Finalisasi konsistensi visual terhadap acuan aplikasi pengolah surat */
+    .paper,.paper [contenteditable],.paper p,.paper td,.paper th,.paper .head-copy{
+      font-family:"Times New Roman",Times,serif!important;
+    }
+    .paper{font-size:12pt!important;line-height:1.15!important;color:#111}
+    .letterhead{min-height:100px!important}
+    .letterhead .head-copy{font-size:21px!important;font-weight:700!important;line-height:1.08!important}
+    .letterhead .head-copy .address{font-size:15px!important;font-weight:400!important;line-height:1.2!important}
+    .crest.has-image,.crest.has-image img{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important}
+    .sign-space{font-family:"Times New Roman",Times,serif!important;color:transparent!important}
+    .sign-space img{object-fit:contain!important}
+    .bottom-btn.pdf{background:#e51f36!important;border-color:#e51f36!important}
+    @media print{
+      @page{size:var(--paper-width,210mm) var(--paper-height,297mm);margin:0}
+      .paper,.paper *{font-family:"Times New Roman",Times,serif!important}
+    }
+
+  </style>
 </head>
 <body>
 <div class="app">
@@ -1014,9 +1032,9 @@ html.force-mobile .editor>.page-stage>.paper{
             <p>Demikian undangan ini disampaikan, atas perhatian dan kehadirannya diucapkan terima kasih.</p>
           </div>
           <div class="signatures">
-            <div class="sign-block"><div class="sign-role">Mengetahui,<br>Camat Contoh</div><div class="sign-space" data-signature-space="0">✍</div><div class="sign-name">NAMA TERANG, S.STP., M.Si.</div><div class="sign-id">NIP. 19800101 200003 1 001</div></div>
-            <div class="sign-block"><div class="sign-role">Ketua BPD<br>Desa Contoh</div><div class="sign-space" data-signature-space="1">✍</div><div class="sign-name">NAMA TERANG</div></div>
-            <div class="sign-block"><div class="sign-role">Kepala Desa Contoh</div><div class="sign-space" data-signature-space="2">✍</div><div class="sign-name">NAMA TERANG</div></div>
+            <div class="sign-block"><div class="sign-role">Mengetahui,<br>Camat Contoh</div><div class="sign-space" data-signature-space="0"></div><div class="sign-name">NAMA TERANG, S.STP., M.Si.</div><div class="sign-id">NIP. 19800101 200003 1 001</div></div>
+            <div class="sign-block"><div class="sign-role">Ketua BPD<br>Desa Contoh</div><div class="sign-space" data-signature-space="1"></div><div class="sign-name">NAMA TERANG</div></div>
+            <div class="sign-block"><div class="sign-role">Kepala Desa Contoh</div><div class="sign-space" data-signature-space="2"></div><div class="sign-name">NAMA TERANG</div></div>
           </div>
         </article>
       </div>
@@ -1046,11 +1064,11 @@ html.force-mobile .editor>.page-stage>.paper{
         <button type="button" class="upload-btn" id="centerStamp">Atur posisi stempel ke tengah</button>
         <button type="button" class="upload-btn" id="removeSignature">Hapus tanda tangan pejabat</button><button type="button" class="upload-btn" id="removeStamp">Hapus stempel pejabat</button>
         <div class="tool-note">Pilih kolom pejabat terlebih dahulu. Ukuran dan posisi diterapkan pada pejabat terpilih. Gambar disematkan ke dokumen sehingga ikut tersimpan pada draf dan hasil cetak/PDF.</div>
-      </div></section></div><div id="pagePanel" role="tabpanel" aria-labelledby="pageTab" hidden><section class="panel"><h3>Ukuran Kertas</h3><div class="setting-row"><label for="paperSize">Ukuran</label><select id="paperSize"><option value="a4">A4 (21,0 × 29,7 cm)</option><option value="f4" selected>F4 (21,5 × 33,0 cm)</option><option value="letter">Letter (21,6 × 27,9 cm)</option></select></div><div class="setting-row"><label for="orientation">Orientasi</label><select id="orientation"><option value="portrait">Potret</option><option value="landscape">Lanskap</option></select></div></section><section class="panel"><h3>Margin Halaman</h3><div class="setting-row"><label for="marginTop">Atas (cm)</label><input id="marginTop" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginRight">Kanan (cm)</label><input id="marginRight" type="number" min="0" max="10" step="0.1" value="3"></div><div class="setting-row"><label for="marginBottom">Bawah (cm)</label><input id="marginBottom" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginLeft">Kiri (cm)</label><input id="marginLeft" type="number" min="0" max="10" step="0.1" value="3"></div><button type="button" class="bottom-btn primary" id="applyPageSettings">Terapkan Pengaturan</button></section></div>
+      </div></section></div><div id="pagePanel" role="tabpanel" aria-labelledby="pageTab" hidden><section class="panel"><h3>Ukuran Kertas</h3><div class="setting-row"><label for="paperSize">Ukuran</label><select id="paperSize"><option value="a4" selected>A4 (21,0 × 29,7 cm)</option><option value="f4">F4 (21,5 × 33,0 cm)</option><option value="letter">Letter (21,6 × 27,9 cm)</option></select></div><div class="setting-row"><label for="orientation">Orientasi</label><select id="orientation"><option value="portrait">Potret</option><option value="landscape">Lanskap</option></select></div></section><section class="panel"><h3>Margin Halaman</h3><div class="setting-row"><label for="marginTop">Atas (cm)</label><input id="marginTop" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginRight">Kanan (cm)</label><input id="marginRight" type="number" min="0" max="10" step="0.1" value="3"></div><div class="setting-row"><label for="marginBottom">Bawah (cm)</label><input id="marginBottom" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginLeft">Kiri (cm)</label><input id="marginLeft" type="number" min="0" max="10" step="0.1" value="3"></div><button type="button" class="bottom-btn primary" id="applyPageSettings">Terapkan Pengaturan</button></section></div>
     </aside>
   </main>
   <footer class="bottom">
-    <div class="status"><span id="pageStatus">Halaman: 1 dari 1</span><span id="sizeStatus">Ukuran: F4 (21,5 × 33,0 cm)</span><span id="marginStatus">Margin: Kiri 3,00 cm &nbsp; Kanan 3,00 cm &nbsp; Atas 2,50 cm &nbsp; Bawah 2,50 cm</span></div>
+    <div class="status"><span id="pageStatus">Halaman: 1 dari 1</span><span id="sizeStatus">Ukuran: A4 (21,0 × 29,7 cm)</span><span id="marginStatus">Margin: Kiri 3,00 cm &nbsp; Kanan 3,00 cm &nbsp; Atas 2,50 cm &nbsp; Bawah 2,50 cm</span></div>
     <div class="bottom-spacer"></div>
     <div class="zoom"><button type="button" id="zoomOut" aria-label="Perkecil">−</button><b id="zoomValue">100%</b><button type="button" id="zoomIn" aria-label="Perbesar">+</button></div>
     <button class="bottom-btn" type="button" id="saveDraft" title="Simpan draf di perangkat">▣</button><button class="bottom-btn" type="button" id="restoreDraft" title="Pulihkan draf">↻</button>
@@ -1156,6 +1174,8 @@ html.force-mobile .editor>.page-stage>.paper{
         preview.style.height = Math.round(safeWidth * 1.15) + "px";
         preview.style.margin = "auto";
       };
+      window.__ekaReadCrestRecord = readCrestRecord;
+      window.__ekaApplyCrest = applyCrest;
       const readAndOptimizeImage = file => new Promise((resolve, reject) => {
         if (!file || !/^image\/(png|jpeg|jpg|webp)$/i.test(file.type)) {
           reject(new Error("Pilih gambar berformat PNG, JPG, atau WebP."));
@@ -1459,6 +1479,17 @@ html.force-mobile .editor>.page-stage>.paper{
         /* Editor tetap memakai dokumen awal jika penyimpanan lokal tidak tersedia. */
       }
 
+      // Prioritaskan rekaman IndexedDB setelah draf dipulihkan agar gambar kop terbaru
+      // tidak tertimpa HTML draf lama pada perangkat yang sama.
+      if (typeof window.__ekaReadCrestRecord === "function" && typeof window.__ekaApplyCrest === "function") {
+        window.__ekaReadCrestRecord().then(saved => {
+          if (saved && typeof saved.data === "string" && saved.data.startsWith("data:image/")) {
+            window.__ekaApplyCrest(saved.data, saved.width);
+            try { localStorage.setItem("eka-hardi-draft", editor.innerHTML); } catch (error) {}
+          }
+        }).catch(error => console.warn("Pemulihan lambang dari penyimpanan perangkat gagal:", error));
+      }
+
       // Draf surat dipulihkan setelah skrip unggah logo berjalan. Terapkan kembali
       // lambang tersimpan ke elemen kop agar draf lama tidak menimpa logo terbaru.
       try {
@@ -1643,7 +1674,7 @@ html.force-mobile .editor>.page-stage>.paper{
         const sourcePaper = document.querySelector(".page-stage .paper");
         if (!sourcePaper) { alert("Lembar surat tidak ditemukan."); return; }
 
-        const sizeKey = document.getElementById("paperSize")?.value || "f4";
+        const sizeKey = document.getElementById("paperSize")?.value || "a4";
         const orientation = document.getElementById("orientation")?.value || "portrait";
         if (sizeKey === "f4" && !window.confirm("Ekspor F4: pada dialog cetak Chrome, buka Opsi lainnya lalu pilih Ukuran kertas F4 atau ukuran khusus 215 × 330 mm. Jangan pilih A4. Setelah itu pilih Simpan sebagai PDF. Lanjutkan membuka dialog cetak?")) return;
         const dimensions = { a4:[210,297], f4:[215,330], letter:[216,279] };
@@ -1791,7 +1822,7 @@ html.force-mobile .editor>.page-stage>.paper{
             document.getElementById("printDocument").addEventListener("click", printLetterOnly);
       document.getElementById("exportPdfButton").addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); printLetterOnly(); });
       document.querySelector(".bottom-btn.primary:not(#applyPageSettings)").addEventListener("click", saveCurrentDocument);
-      document.getElementById("helpButton").addEventListener("click", () => alert("Panduan singkat: pilih template di menu Template, ubah isi pada kertas A4, atur pejabat dan stempel di panel Format, lalu Simpan atau Cetak. Ukuran bawaan kertas F4 (21,5 × 33 cm). Saat ekspor PDF, pastikan ukuran kertas pada dialog cetak juga F4 atau ukuran khusus 215 × 330 mm; pilihan A4 akan menghasilkan PDF A4."));
+      document.getElementById("helpButton").addEventListener("click", () => alert("Panduan singkat: pilih template di menu Template, ubah isi pada kertas A4, atur pejabat dan stempel di panel Format, lalu Simpan atau Cetak. Ukuran bawaan kertas A4 (21,0 × 29,7 cm). Saat ekspor PDF, gunakan ukuran kertas yang sama dengan pilihan pada panel Halaman."));
       document.getElementById("accountButton").addEventListener("click", () => openDialog(document.getElementById("settingsDialog")));
       const templateDialog = document.getElementById("templateDialog");
       const documentsDialog = document.getElementById("documentsDialog");
@@ -1821,7 +1852,7 @@ html.force-mobile .editor>.page-stage>.paper{
         const body = editor.querySelector(".body-copy");
         if (body && button.dataset.template === "undangan") {
           body.innerHTML = '<p>Dengan hormat,</p><p>Sehubungan dengan [nama kegiatan], bersama ini kami mengundang Bapak/Ibu untuk hadir pada:</p><table class="invitation-details" style="width:82%;margin:8px auto 12px;border-collapse:collapse"><tr><td style="width:32%">Hari / Tanggal</td><td style="width:5%">:</td><td>[hari, tanggal]</td></tr><tr><td>Waktu</td><td>:</td><td>[waktu]</td></tr><tr><td>Tempat</td><td>:</td><td>[tempat]</td></tr><tr><td>Acara</td><td>:</td><td>[agenda]</td></tr></table><p>Demikian undangan ini disampaikan, atas perhatian dan kehadirannya diucapkan terima kasih.</p>';
-          paperSize.value = "f4";
+          paperSize.value = "a4";
           orientation.value = "portrait";
           document.getElementById("marginTop").value = "2.5";
           document.getElementById("marginRight").value = "2.5";
