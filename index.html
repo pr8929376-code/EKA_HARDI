@@ -1469,6 +1469,9 @@ html.force-mobile .editor>.page-stage>.paper{
           .fields { width:78%!important; }
           .signatures { display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr))!important; width:100%!important; gap:18px!important; }
           .signatures,.sign-block,.stamp-overlay { break-inside:avoid!important; page-break-inside:avoid!important; }
+          .signatures { grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:12px!important; }
+          .sign-block { min-width:0!important; }
+          .sign-name { display:inline-block!important; max-width:100%!important; white-space:nowrap!important; font-size:10px!important; letter-spacing:-.15px!important; }
           img { max-width:100%!important; print-color-adjust:exact!important; -webkit-print-color-adjust:exact!important; }
           * { caret-color:transparent!important; }
           @media print { html,body { margin:0!important; padding:0!important; } }
