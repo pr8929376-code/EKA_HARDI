@@ -1451,19 +1451,26 @@ html.force-mobile .editor>.page-stage>.paper{
 
         const exportCSS = `
           @page { size: ${pageWidth}mm ${pageHeight}mm; margin:0; }
-          html, body { display:block!important; width:${pageWidth}mm!important; height:${pageHeight}mm!important; min-width:0!important; min-height:0!important; max-width:none!important; max-height:none!important; margin:0!important; padding:0!important; overflow:hidden!important; background:#fff!important; }
-          body { -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
-          .paper { display:block!important; position:relative!important; box-sizing:border-box!important; width:${pageWidth}mm!important; min-width:${pageWidth}mm!important; max-width:${pageWidth}mm!important; height:${pageHeight}mm!important; min-height:${pageHeight}mm!important; max-height:${pageHeight}mm!important; margin:0!important; padding:0!important; overflow:hidden!important; border:0!important; box-shadow:none!important; background:#fff!important; transform:none!important; zoom:1!important; break-after:avoid!important; page-break-after:avoid!important; break-before:avoid!important; page-break-before:avoid!important; font-family:"Times New Roman",Times,serif!important; font-size:12pt!important; line-height:1.15!important; color:#000!important; }
-          .pdf-letter-content { display:block!important; position:absolute!important; top:${margins.top}mm!important; left:${margins.left}mm!important; width:760px!important; margin:0!important; padding:0!important; transform-origin:top left!important; }
-          .letterhead { display:block!important; position:relative!important; width:100%!important; min-height:28mm!important; }
-          .letterhead .crest { position:absolute!important; left:0!important; top:50%!important; transform:translateY(-50%)!important; }
-          .letterhead .head-copy { display:block!important; width:100%!important; text-align:center!important; margin:0 auto!important; }
-          .letterhead .head-copy .address { text-align:center!important; }
+          html { width:${pageWidth}mm!important; margin:0!important; padding:0!important; }
+          html, body { display:block!important; box-sizing:border-box!important; min-width:0!important; max-width:none!important; margin:0!important; padding:0!important; overflow:visible!important; background:#fff!important; }
+          body { width:${pageWidth}mm!important; height:auto!important; min-height:0!important; -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
+          .paper { display:block!important; position:relative!important; box-sizing:border-box!important; width:${pageWidth}mm!important; min-width:${pageWidth}mm!important; max-width:${pageWidth}mm!important; height:${pageHeight}mm!important; min-height:${pageHeight}mm!important; max-height:${pageHeight}mm!important; margin:0!important; padding:0!important; overflow:hidden!important; border:0!important; box-shadow:none!important; background:#fff!important; transform:none!important; zoom:1!important; break-after:avoid!important; page-break-after:avoid!important; break-before:avoid!important; page-break-before:avoid!important; font-size:12pt!important; line-height:1.15!important; color:#000!important; }
+          .pdf-letter-content { display:block!important; position:absolute!important; top:${margins.top}mm!important; left:${margins.left}mm!important; width:660px!important; min-width:660px!important; max-width:660px!important; margin:0!important; padding:0!important; box-sizing:border-box!important; transform-origin:top left!important; }
+          .letterhead { display:block!important; position:relative!important; box-sizing:border-box!important; width:100%!important; min-height:100px!important; height:100px!important; margin:0!important; padding:0!important; }
+          .letterhead .crest { display:flex!important; position:absolute!important; left:0!important; top:50%!important; transform:translateY(-50%)!important; width:88px!important; height:88px!important; margin:0!important; align-items:center!important; justify-content:center!important; text-align:center!important; }
+          .letterhead .head-copy { display:block!important; position:relative!important; box-sizing:border-box!important; width:100%!important; max-width:none!important; margin:0 auto!important; padding:0 90px!important; text-align:center!important; font-size:21px!important; line-height:1.08!important; font-weight:700!important; white-space:normal!important; overflow-wrap:normal!important; }
+          .letterhead .head-copy .address { display:block!important; width:100%!important; margin:0 auto!important; text-align:center!important; font-size:15px!important; line-height:1.2!important; font-weight:400!important; }
+          .double-rule { display:block!important; width:100%!important; box-sizing:border-box!important; }
+          .recipient-grid { display:grid!important; grid-template-columns:1fr 1fr!important; gap:20px!important; width:100%!important; }
+          .recipient-grid table { width:auto!important; }
+          .body-copy { width:100%!important; }
+          .fields { width:78%!important; }
+          .signatures { display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr))!important; width:100%!important; gap:18px!important; }
           .signatures,.sign-block,.stamp-overlay { break-inside:avoid!important; page-break-inside:avoid!important; }
           img { max-width:100%!important; print-color-adjust:exact!important; -webkit-print-color-adjust:exact!important; }
           * { caret-color:transparent!important; }
+          @media print { html,body { margin:0!important; padding:0!important; } }
         `;
-
         const printWindow = window.open("", "_blank");
         if (!printWindow) {
           alert("Jendela ekspor diblokir browser. Izinkan pop-up untuk situs aplikasi, lalu tekan Ekspor PDF kembali.");
@@ -1492,7 +1499,7 @@ html.force-mobile .editor>.page-stage>.paper{
               const pxPerMm = printPaper.getBoundingClientRect().width / pageWidth;
               const availableWidth = Math.max(1,(pageWidth-margins.left-margins.right)*pxPerMm);
               const availableHeight = Math.max(1,(pageHeight-margins.top-margins.bottom)*pxPerMm);
-              const naturalWidth = printContent.scrollWidth || 760;
+              const naturalWidth = 660;
               const naturalHeight = Math.max(printContent.scrollHeight,printContent.getBoundingClientRect().height,1);
               const scale = Math.min(availableWidth/naturalWidth,availableHeight/naturalHeight,1);
               printContent.style.transform = "scale(" + scale + ")";
