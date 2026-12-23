@@ -384,6 +384,10 @@
       .paper .signatures{min-width:0}
     }
 
+
+/* F4 vector print */
+@page{size:215mm 330mm;margin:0}
+@media print{html,body{width:215mm!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important}.app,.workspace,.editor,.page-stage{display:block!important;width:215mm!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}.paper{display:block!important;box-sizing:border-box!important;width:215mm!important;min-width:215mm!important;max-width:215mm!important;min-height:330mm!important;height:auto!important;margin:0!important;padding:25mm 30mm!important;box-shadow:none!important;border:0!important;zoom:1!important;transform:none!important;overflow:visible!important;font-family:Arial,sans-serif!important;font-size:12pt!important;color:#000!important}.paper .signatures{break-inside:avoid;page-break-inside:avoid}.paper img{max-width:100%;object-fit:contain}}
 </style>
 </head>
 <body>
@@ -487,11 +491,11 @@
         <button type="button" class="upload-btn" id="centerStamp">Atur posisi stempel ke tengah</button>
         <button type="button" class="upload-btn" id="removeSignature">Hapus tanda tangan pejabat</button><button type="button" class="upload-btn" id="removeStamp">Hapus stempel pejabat</button>
         <div class="tool-note">Pilih kolom pejabat terlebih dahulu. Ukuran dan posisi diterapkan pada pejabat terpilih. Gambar disematkan ke dokumen sehingga ikut tersimpan pada draf dan hasil cetak/PDF.</div>
-      </div></section></div><div id="pagePanel" role="tabpanel" aria-labelledby="pageTab" hidden><section class="panel"><h3>Ukuran Kertas</h3><div class="setting-row"><label for="paperSize">Ukuran</label><select id="paperSize"><option value="a4">A4 (21,0 × 29,7 cm)</option><option value="f4">F4 (21,5 × 33,0 cm)</option><option value="letter">Letter (21,6 × 27,9 cm)</option></select></div><div class="setting-row"><label for="orientation">Orientasi</label><select id="orientation"><option value="portrait">Potret</option><option value="landscape">Lanskap</option></select></div></section><section class="panel"><h3>Margin Halaman</h3><div class="setting-row"><label for="marginTop">Atas (cm)</label><input id="marginTop" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginRight">Kanan (cm)</label><input id="marginRight" type="number" min="0" max="10" step="0.1" value="3"></div><div class="setting-row"><label for="marginBottom">Bawah (cm)</label><input id="marginBottom" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginLeft">Kiri (cm)</label><input id="marginLeft" type="number" min="0" max="10" step="0.1" value="3"></div><button type="button" class="bottom-btn primary" id="applyPageSettings">Terapkan Pengaturan</button></section></div>
+      </div></section></div><div id="pagePanel" role="tabpanel" aria-labelledby="pageTab" hidden><section class="panel"><h3>Ukuran Kertas</h3><div class="setting-row"><label for="paperSize">Ukuran</label><select id="paperSize"><option value="a4">A4 (21,0 × 29,7 cm)</option><option value="f4" selected>F4 (21,5 × 33,0 cm)</option><option value="letter">Letter (21,6 × 27,9 cm)</option></select></div><div class="setting-row"><label for="orientation">Orientasi</label><select id="orientation"><option value="portrait">Potret</option><option value="landscape">Lanskap</option></select></div></section><section class="panel"><h3>Margin Halaman</h3><div class="setting-row"><label for="marginTop">Atas (cm)</label><input id="marginTop" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginRight">Kanan (cm)</label><input id="marginRight" type="number" min="0" max="10" step="0.1" value="3"></div><div class="setting-row"><label for="marginBottom">Bawah (cm)</label><input id="marginBottom" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginLeft">Kiri (cm)</label><input id="marginLeft" type="number" min="0" max="10" step="0.1" value="3"></div><button type="button" class="bottom-btn primary" id="applyPageSettings">Terapkan Pengaturan</button></section></div>
     </aside>
   </main>
   <footer class="bottom">
-    <div class="status"><span id="pageStatus">Halaman: 1 dari 1</span><span id="sizeStatus">Ukuran: A4 (21,0 × 29,7 cm)</span><span id="marginStatus">Margin: Kiri 3,00 cm &nbsp; Kanan 3,00 cm &nbsp; Atas 2,50 cm &nbsp; Bawah 2,50 cm</span></div>
+    <div class="status"><span id="pageStatus">Halaman: 1 dari 1</span><span id="sizeStatus">Ukuran: F4 (21,5 × 33,0 cm)</span><span id="marginStatus">Margin: Kiri 3,00 cm &nbsp; Kanan 3,00 cm &nbsp; Atas 2,50 cm &nbsp; Bawah 2,50 cm</span></div>
     <div class="bottom-spacer"></div>
     <div class="zoom"><button type="button" id="zoomOut" aria-label="Perkecil">−</button><b id="zoomValue">100%</b><button type="button" id="zoomIn" aria-label="Perbesar">+</button></div>
     <button class="bottom-btn" type="button" id="saveDraft" title="Simpan draf di perangkat">▣</button><button class="bottom-btn" type="button" id="restoreDraft" title="Pulihkan draf">↻</button>
@@ -957,12 +961,21 @@
         const recipient = editor.querySelector(".recipient-grid");
         if (recipient) recipient.innerHTML = '<table><tr><td>Nomor</td><td>:</td><td>' + letterNumber + '</td></tr><tr><td>Sifat</td><td>:</td><td>Biasa</td></tr><tr><td>Lampiran</td><td>:</td><td>-</td></tr><tr><td>Perihal</td><td>:</td><td>' + data.subject + '</td></tr></table><div class="to">Kepada Yth.<br><br>[Nama penerima]<br>di –<br>&nbsp;&nbsp;&nbsp;&nbsp;Tempat</div>';
         const body = editor.querySelector(".body-copy");
-        if (body) {
+        if (body && button.dataset.template === "undangan") {
+          body.innerHTML = '<p>Dengan hormat,</p><p>Sehubungan dengan [nama kegiatan], bersama ini kami mengundang Bapak/Ibu untuk hadir pada:</p><table class="invitation-details" style="width:82%;margin:8px auto 12px;border-collapse:collapse"><tr><td style="width:32%">Hari / Tanggal</td><td style="width:5%">:</td><td>[hari, tanggal]</td></tr><tr><td>Waktu</td><td>:</td><td>[waktu]</td></tr><tr><td>Tempat</td><td>:</td><td>[tempat]</td></tr><tr><td>Acara</td><td>:</td><td>[agenda]</td></tr></table><p>Demikian undangan ini disampaikan, atas perhatian dan kehadirannya diucapkan terima kasih.</p>';
+          paperSize.value = "f4";
+          orientation.value = "portrait";
+          document.getElementById("marginTop").value = "2.5";
+          document.getElementById("marginRight").value = "2.5";
+          document.getElementById("marginBottom").value = "2.5";
+          document.getElementById("marginLeft").value = "3";
+          applyPaperSettings();
+        } else if (body) {
           body.replaceChildren();
           data.body.split("\\n").forEach(line => {
             const p = document.createElement("p");
-            p.style.textIndent = line ? "0" : "0";
-            p.textContent = line || "\u00a0";
+            p.style.textIndent = "0";
+            p.textContent = line || "\\u00a0";
             body.appendChild(p);
           });
         }
@@ -1055,27 +1068,27 @@
         document.getElementById("settingsDialog").close();
         alert("Identitas pemerintah desa berhasil disimpan pada perangkat ini.");
       });
-      applyPageSettings.addEventListener("click", () => {
-        const dimensions = {
-          a4: [210, 297],
-          f4: [215, 330],
-          letter: [216, 279]
-        };
-        let [width, height] = dimensions[paperSize.value] || dimensions.a4;
-        if (orientation.value === "landscape") [width, height] = [height, width];
-        paper.style.width = width + "mm";
-        paper.style.minWidth = width + "mm";
-        paper.style.minHeight = height + "mm";
+      const applyPaperSettings = () => {
+        const dimensions = {a4:[210,297],f4:[215,330],letter:[216,279]};
+        let [width,height] = dimensions[paperSize.value] || dimensions.f4;
+        if (orientation.value === "landscape") [width,height] = [height,width];
+        paper.style.width = width + "mm"; paper.style.minWidth = width + "mm"; paper.style.minHeight = height + "mm";
         paper.style.paddingTop = document.getElementById("marginTop").value + "cm";
         paper.style.paddingRight = document.getElementById("marginRight").value + "cm";
         paper.style.paddingBottom = document.getElementById("marginBottom").value + "cm";
         paper.style.paddingLeft = document.getElementById("marginLeft").value + "cm";
         const margin = id => (Number(document.getElementById(id).value)||0).toFixed(2).replace(".",",");
-        const sizeNames = {a4:"A4 (21,0 × 29,7 cm)",f4:"F4 (21,5 × 33,0 cm)",letter:"Letter (21,6 × 27,9 cm)"};
-        document.getElementById("sizeStatus").textContent = "Ukuran: " + (sizeNames[paperSize.value] || sizeNames.a4) + (orientation.value === "landscape" ? " · Lanskap" : "");
+        const names = {a4:"A4 (21,0 × 29,7 cm)",f4:"F4 (21,5 × 33,0 cm)",letter:"Letter (21,6 × 27,9 cm)"};
+        document.getElementById("sizeStatus").textContent = "Ukuran: " + names[paperSize.value] + (orientation.value === "landscape" ? " · Lanskap" : "");
         document.getElementById("marginStatus").textContent = "Margin: Kiri " + margin("marginLeft") + " cm · Kanan " + margin("marginRight") + " cm · Atas " + margin("marginTop") + " cm · Bawah " + margin("marginBottom") + " cm";
+        const ps = document.getElementById("dynamicPrintPage") || document.head.appendChild(Object.assign(document.createElement("style"),{id:"dynamicPrintPage"}));
+        ps.textContent = "@page{size:"+width+"mm "+height+"mm;margin:0}";
         refreshPageCount();
-      });
+      };
+      applyPageSettings.addEventListener("click",applyPaperSettings);
+      paperSize.addEventListener("change",applyPaperSettings);
+      orientation.addEventListener("change",applyPaperSettings);
+      applyPaperSettings();
     })();
   </script>
 </body>
