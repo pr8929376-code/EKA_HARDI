@@ -169,12 +169,12 @@
       </div>
     </section>
     <aside class="right">
-      <div class="right-tabs"><button class="right-tab active">Format</button><button class="right-tab">Halaman</button></div>
-      <section class="panel"><h3>Perataan Teks</h3><div class="align-group"><button>☰</button><button class="active">≡</button><button>☷</button><button>▤</button></div></section>
+      <div class="right-tabs" role="tablist" aria-label="Panel pengaturan"><button class="right-tab active" id="formatTab" type="button" role="tab" aria-selected="true" aria-controls="formatPanel">Format</button><button class="right-tab" id="pageTab" type="button" role="tab" aria-selected="false" aria-controls="pagePanel">Halaman</button></div>
+      <div id="formatPanel" role="tabpanel" aria-labelledby="formatTab"><section class="panel"><h3>Perataan Teks</h3><div class="align-group"><button>☰</button><button class="active">≡</button><button>☷</button><button>▤</button></div></section>
       <section class="panel"><h3>Spasi</h3><div class="setting-row"><span>Jarak Baris</span><select><option>1,15</option><option>1,0</option><option>1,5</option><option>2,0</option></select></div><div class="setting-row"><span>Jarak Paragraf</span><span></span></div><div class="setting-row"><span>Sebelum</span><input value="0 pt"><span>Sesudah</span><input value="6 pt"></div></section>
       <section class="panel"><h3>Indentasi</h3><div class="setting-row"><span>Kiri</span><input value="0,00 cm"></div><div class="setting-row"><span>Kanan</span><input value="0,00 cm"></div></section>
       <section class="panel"><h3>Titik Rata (Tab Stop)</h3><table class="tab-table"><tr><th>Posisi (cm)</th><th>Jenis</th></tr><tr><td>3,00</td><td>Titik-titik (……)</td></tr><tr><td>8,00</td><td>Titik-titik (……)</td></tr></table></section>
-      <section class="panel"><h3>Kop Surat</h3><input id="crestFile" type="file" accept="image/*" hidden><div class="crest-card"><div class="crest-preview" id="crestPreview" aria-label="Pratinjau lambang daerah">♜</div><div class="mini-actions"><button type="button" id="changeCrest">♧ &nbsp;Ganti Gambar</button><button>▧ &nbsp;Atur Ukuran</button><button>▤ &nbsp;Hapus</button></div></div></section>
+      <section class="panel"><h3>Kop Surat</h3><input id="crestFile" type="file" accept="image/*" hidden><div class="crest-card"><div class="crest-preview" id="crestPreview" aria-label="Pratinjau lambang daerah">♜</div><div class="mini-actions"><button type="button" id="changeCrest">♧ &nbsp;Ganti Gambar</button><button>▧ &nbsp;Atur Ukuran</button><button>▤ &nbsp;Hapus</button></div></div></section></div><div id="pagePanel" role="tabpanel" aria-labelledby="pageTab" hidden><section class="panel"><h3>Ukuran Kertas</h3><div class="setting-row"><label for="paperSize">Ukuran</label><select id="paperSize"><option value="a4">A4 (21,0 × 29,7 cm)</option><option value="f4">F4 (21,5 × 33,0 cm)</option><option value="letter">Letter (21,6 × 27,9 cm)</option></select></div><div class="setting-row"><label for="orientation">Orientasi</label><select id="orientation"><option value="portrait">Potret</option><option value="landscape">Lanskap</option></select></div></section><section class="panel"><h3>Margin Halaman</h3><div class="setting-row"><label for="marginTop">Atas (cm)</label><input id="marginTop" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginRight">Kanan (cm)</label><input id="marginRight" type="number" min="0" max="10" step="0.1" value="3"></div><div class="setting-row"><label for="marginBottom">Bawah (cm)</label><input id="marginBottom" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginLeft">Kiri (cm)</label><input id="marginLeft" type="number" min="0" max="10" step="0.1" value="3"></div><button type="button" class="bottom-btn primary" id="applyPageSettings">Terapkan Pengaturan</button></section></div>
     </aside>
   </main>
   <footer class="bottom">
@@ -206,6 +206,39 @@
           image.style.objectFit = "contain";
           target.replaceChildren(image);
         });
+      });
+      const formatTab = document.getElementById("formatTab");
+      const pageTab = document.getElementById("pageTab");
+      const formatPanel = document.getElementById("formatPanel");
+      const pagePanel = document.getElementById("pagePanel");
+      const paper = document.querySelector(".paper");
+      const paperSize = document.getElementById("paperSize");
+      const orientation = document.getElementById("orientation");
+      const applyPageSettings = document.getElementById("applyPageSettings");
+      const tabs = [[formatTab, formatPanel], [pageTab, pagePanel]];
+      tabs.forEach(([tab, panel]) => tab.addEventListener("click", () => {
+        tabs.forEach(([otherTab, otherPanel]) => {
+          const active = otherTab === tab;
+          otherTab.classList.toggle("active", active);
+          otherTab.setAttribute("aria-selected", String(active));
+          otherPanel.hidden = !active;
+        });
+      }));
+      applyPageSettings.addEventListener("click", () => {
+        const dimensions = {
+          a4: [210, 297],
+          f4: [215, 330],
+          letter: [216, 279]
+        };
+        let [width, height] = dimensions[paperSize.value] || dimensions.a4;
+        if (orientation.value === "landscape") [width, height] = [height, width];
+        paper.style.width = width + "mm";
+        paper.style.minWidth = width + "mm";
+        paper.style.minHeight = height + "mm";
+        paper.style.paddingTop = document.getElementById("marginTop").value + "cm";
+        paper.style.paddingRight = document.getElementById("marginRight").value + "cm";
+        paper.style.paddingBottom = document.getElementById("marginBottom").value + "cm";
+        paper.style.paddingLeft = document.getElementById("marginLeft").value + "cm";
       });
     })();
   </script>
