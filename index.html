@@ -995,6 +995,7 @@ html.force-mobile .editor>.page-stage>.paper{
         reader.onerror = () => reject(new Error("Gambar tidak dapat dibaca."));
         reader.readAsDataURL(file);
       });
+      const crestStorageKey = "eka-hardi-crest-v1";
       const showImage = (target, data, alt) => {
         const image = document.createElement("img");
         image.src = data;
@@ -1004,11 +1005,27 @@ html.force-mobile .editor>.page-stage>.paper{
         image.style.objectFit = "contain";
         target.replaceChildren(image);
       };
+      // Restore the uploaded village emblem and its dimensions after a page reload.
+      try {
+        const savedCrest = JSON.parse(localStorage.getItem(crestStorageKey) || "null");
+        if (savedCrest && typeof savedCrest.data === "string" && savedCrest.data.startsWith("data:image/")) {
+          [preview, documentCrest].forEach(target => showImage(target, savedCrest.data, "Lambang daerah"));
+          const savedWidth = Math.max(35,Math.min(160,Number(savedCrest.width) || 76));
+          [documentCrest,preview].forEach(target => {
+            target.style.width = savedWidth + "px";
+            target.style.height = Math.round(savedWidth * 1.15) + "px";
+            target.style.margin = "auto";
+          });
+        }
+      } catch (error) { /* Aplikasi tetap berjalan jika penyimpanan lambang tidak tersedia. */ }
       trigger.addEventListener("click", () => picker.click());
       picker.addEventListener("change", async () => {
         try {
           const data = await readImage(picker.files && picker.files[0]);
           [preview, documentCrest].forEach(target => showImage(target, data, "Lambang daerah"));
+          const width = parseInt(documentCrest.style.width,10) || 76;
+          try { localStorage.setItem(crestStorageKey,JSON.stringify({data,width})); }
+          catch (error) { alert("Lambang diterapkan pada surat, tetapi tidak dapat disimpan. Gunakan gambar berukuran lebih kecil."); }
         } catch (error) { alert(error.message); }
       });
       document.getElementById("sizeCrest").addEventListener("click", () => {
@@ -1017,11 +1034,22 @@ html.force-mobile .editor>.page-stage>.paper{
         if (value === null) return;
         const size = Math.max(35,Math.min(160,Number(value)||current));
         [documentCrest,preview].forEach(target => { target.style.width=size+"px"; target.style.height=Math.round(size*1.15)+"px"; target.style.margin="auto"; });
+        const image = documentCrest.querySelector("img");
+        if (image) {
+          try { localStorage.setItem(crestStorageKey,JSON.stringify({data:image.src,width:size})); }
+          catch (error) { alert("Ukuran lambang diterapkan, tetapi pengaturan tidak dapat disimpan."); }
+        }
       });
       document.getElementById("removeCrest").addEventListener("click", () => {
         preview.textContent = "♜";
         documentCrest.textContent = "♜";
+        documentCrest.style.width = "";
+        documentCrest.style.height = "";
+        preview.style.width = "";
+        preview.style.height = "";
         picker.value = "";
+        try { localStorage.removeItem(crestStorageKey); }
+        catch (error) { /* Penghapusan gambar tetap berlaku pada dokumen aktif. */ }
       });
       const signerSelect = document.getElementById("signerSelect");
       const signatureCount = document.getElementById("signatureCount");
