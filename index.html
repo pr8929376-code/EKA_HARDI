@@ -1421,6 +1421,7 @@ html.force-mobile .editor>.page-stage>.paper{
 
         const sizeKey = document.getElementById("paperSize")?.value || "f4";
         const orientation = document.getElementById("orientation")?.value || "portrait";
+        if (sizeKey === "f4" && !window.confirm("Ekspor F4: pada dialog cetak Chrome, buka Opsi lainnya lalu pilih Ukuran kertas F4 atau ukuran khusus 215 × 330 mm. Jangan pilih A4. Setelah itu pilih Simpan sebagai PDF. Lanjutkan membuka dialog cetak?")) return;
         const dimensions = { a4:[210,297], f4:[215,330], letter:[216,279] };
         let [pageWidth,pageHeight] = dimensions[sizeKey] || dimensions.f4;
         if (orientation === "landscape") [pageWidth,pageHeight] = [pageHeight,pageWidth];
