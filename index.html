@@ -479,6 +479,45 @@
   .right .panel{padding:9px!important}
 }
 
+
+/* MOBILE DEVICE OVERRIDE: tetap aktif walau browser HP meminta situs desktop */
+@media only screen and (max-device-width: 760px) and (orientation: portrait),
+       only screen and (max-width: 760px) and (pointer: coarse) {
+  html,body{width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:hidden!important}
+  .app{display:grid!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:100dvh!important;grid-template-rows:auto auto auto!important;overflow:visible!important}
+  .topbar{position:relative!important;display:flex!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:52px!important;height:auto!important;gap:8px!important;padding:6px 9px!important;overflow-x:auto!important}
+  .brand{min-width:max-content!important;font-size:14px!important}
+  .main-nav{display:flex!important;flex:0 0 auto!important}
+  .nav-btn{font-size:10px!important;padding:0 7px!important}
+  .workspace{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;overflow:visible!important}
+  .workspace>.left{display:block!important;grid-column:1!important;grid-row:1!important;width:100%!important;min-width:0!important;max-width:100%!important;max-height:180px!important;overflow:auto!important;padding:7px 9px!important;border:0!important;border-bottom:1px solid #d7deea!important}
+  .left .new-doc{height:34px!important;margin:0 0 6px!important}
+  .left .component-list,.left .quick-list{display:flex!important;flex-flow:row nowrap!important;width:max-content!important;gap:5px!important}
+  .left .component,.left .quick{flex:0 0 auto!important;min-width:max-content!important;height:32px!important;padding:0 8px!important;font-size:11px!important}
+  .left .side-heading{margin:5px 0!important;font-size:11px!important}
+  .workspace>.editor{display:grid!important;grid-column:1!important;grid-row:2!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:42px 16px auto!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:0!important;overflow:visible!important}
+  .editor>.toolbar,.editor>.ruler,.editor>.page-stage{grid-column:1!important;width:100%!important;min-width:0!important;max-width:100%!important}
+  .editor>.toolbar{height:42px!important;overflow-x:auto!important;padding:0 5px!important}
+  .editor>.ruler{height:16px!important}
+  .editor>.page-stage{display:flex!important;justify-content:center!important;width:100%!important;height:auto!important;min-height:0!important;padding:7px!important;overflow:visible!important}
+  .page-stage>.paper{flex:0 0 100%!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:16px 12px 22px!important;transform:none!important;zoom:1!important;box-sizing:border-box!important}
+  .paper>.letterhead{display:block!important;position:relative!important;width:100%!important;min-height:88px!important}
+  .paper .letterhead .crest{position:absolute!important;left:0!important;top:50%!important;transform:translateY(-50%)!important}
+  .paper .letterhead .head-copy{width:100%!important;margin:0!important;padding-left:0!important;text-align:center!important;font-size:clamp(12px,2.5vw,18px)!important}
+  .paper .letterhead .head-copy .address{font-size:clamp(9px,1.8vw,13px)!important}
+  .paper>.recipient-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:5px!important;font-size:clamp(9px,1.8vw,13px)!important}
+  .paper>.recipient-grid table{width:100%!important;table-layout:fixed!important}
+  .paper>.body-copy{width:100%!important;margin:8px 0 0!important;padding:0!important;font-size:clamp(10px,2vw,14px)!important;overflow-wrap:anywhere!important}
+  .paper>.fields{width:100%!important;margin:0 0 10px!important;table-layout:fixed!important;font-size:inherit!important}
+  .paper>.signatures{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important}
+  .paper .sign-role,.paper .sign-name,.paper .sign-id{font-size:clamp(8px,1.65vw,12px)!important;overflow-wrap:anywhere!important}
+  .paper .sign-space{height:48px!important}
+  .workspace>.right{display:block!important;grid-column:1!important;grid-row:3!important;width:100%!important;max-width:100%!important;min-width:0!important;max-height:none!important;overflow:visible!important;border:0!important;border-top:1px solid #d7deea!important}
+  .right .panel{padding:10px!important}
+  .bottom{position:sticky!important;bottom:0!important;display:flex!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:auto!important;padding:5px!important;gap:5px!important;z-index:30!important}
+  .bottom .status,.bottom .bottom-spacer{display:none!important}
+  .bottom .zoom,.bottom .bottom-btn{flex:0 0 auto!important}
+}
 </style>
 </head>
 <body>
