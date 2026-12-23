@@ -80,6 +80,8 @@
     .sign-block{position:relative;min-width:0}
     .sign-space img{max-width:100%;max-height:68px;object-fit:contain}
     .stamp-overlay{position:absolute;z-index:2;top:55px;left:50%;width:88px;height:88px;object-fit:contain;opacity:.88;transform:translateX(12px);pointer-events:none}
+    .sign-space img{display:block;max-width:100%;max-height:68px;object-fit:contain}
+    @media(max-width:900px){.signature-tools input[type=number]{width:100%}}
     .signature-tools{display:grid;gap:9px}
     .signature-tools label{font-size:12px;color:#455268}
     .signature-tools select,.signature-tools input[type=number]{width:100%;height:31px;border:1px solid #d6dce5;border-radius:5px;padding:0 7px;background:#fff}
@@ -206,8 +208,12 @@
         <label for="signatureWidth">Lebar tanda tangan (px)</label><input id="signatureWidth" type="number" min="35" max="220" value="145">
         <input id="stampFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" class="upload-btn" id="uploadStamp">◉ Unggah stempel</button>
         <label for="stampSize">Ukuran stempel (px)</label><input id="stampSize" type="number" min="35" max="180" value="88">
+        <label for="stampTop">Posisi stempel dari atas (px)</label><input id="stampTop" type="number" min="-80" max="220" value="55">
+        <label for="stampShift">Geser stempel ke kanan/kiri (px)</label><input id="stampShift" type="number" min="-160" max="160" value="12">
+        <label for="stampOpacity">Transparansi stempel (%)</label><input id="stampOpacity" type="number" min="10" max="100" value="88">
+        <button type="button" class="upload-btn" id="centerStamp">Atur posisi stempel ke tengah</button>
         <button type="button" class="upload-btn" id="removeSignature">Hapus tanda tangan pejabat</button><button type="button" class="upload-btn" id="removeStamp">Hapus stempel pejabat</button>
-        <div class="tool-note">Gambar disematkan ke dokumen agar ikut tersimpan pada draf dan hasil cetak/PDF.</div>
+        <div class="tool-note">Pilih kolom pejabat terlebih dahulu. Ukuran dan posisi diterapkan pada pejabat terpilih. Gambar disematkan ke dokumen sehingga ikut tersimpan pada draf dan hasil cetak/PDF.</div>
       </div></section></div><div id="pagePanel" role="tabpanel" aria-labelledby="pageTab" hidden><section class="panel"><h3>Ukuran Kertas</h3><div class="setting-row"><label for="paperSize">Ukuran</label><select id="paperSize"><option value="a4">A4 (21,0 × 29,7 cm)</option><option value="f4">F4 (21,5 × 33,0 cm)</option><option value="letter">Letter (21,6 × 27,9 cm)</option></select></div><div class="setting-row"><label for="orientation">Orientasi</label><select id="orientation"><option value="portrait">Potret</option><option value="landscape">Lanskap</option></select></div></section><section class="panel"><h3>Margin Halaman</h3><div class="setting-row"><label for="marginTop">Atas (cm)</label><input id="marginTop" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginRight">Kanan (cm)</label><input id="marginRight" type="number" min="0" max="10" step="0.1" value="3"></div><div class="setting-row"><label for="marginBottom">Bawah (cm)</label><input id="marginBottom" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginLeft">Kiri (cm)</label><input id="marginLeft" type="number" min="0" max="10" step="0.1" value="3"></div><button type="button" class="bottom-btn primary" id="applyPageSettings">Terapkan Pengaturan</button></section></div>
     </aside>
   </main>
@@ -278,8 +284,26 @@
       const stampPicker = document.getElementById("stampFile");
       const signatureWidth = document.getElementById("signatureWidth");
       const stampSize = document.getElementById("stampSize");
+      const stampTop = document.getElementById("stampTop");
+      const stampShift = document.getElementById("stampShift");
+      const stampOpacity = document.getElementById("stampOpacity");
       const selectedSignSpace = () => document.querySelector('[data-signature-space="' + signerSelect.value + '"]');
       const selectedSignBlock = () => selectedSignSpace().closest(".sign-block");
+      const clampNumber = (value,min,max,fallback) => Math.max(min,Math.min(max,Number(value) || fallback));
+      const syncSignatureControls = () => {
+        const signature = selectedSignSpace().querySelector("img");
+        const stamp = selectedSignBlock().querySelector(".stamp-overlay");
+        if (signature) signatureWidth.value = parseInt(signature.style.width,10) || 145;
+        if (stamp) {
+          stampSize.value = parseInt(stamp.style.width,10) || 88;
+          stampTop.value = parseInt(stamp.style.top,10) || 55;
+          const shift = (stamp.style.transform.match(/translateX\\((-?[0-9.]+)px\\)/) || [])[1];
+          stampShift.value = shift === undefined ? 12 : Number(shift);
+          stampOpacity.value = Math.round((Number(stamp.style.opacity) || .88) * 100);
+        }
+      };
+      signerSelect.addEventListener("change", syncSignatureControls);
+      syncSignatureControls();
       document.getElementById("uploadSignature").addEventListener("click", () => signaturePicker.click());
       document.getElementById("uploadStamp").addEventListener("click", () => stampPicker.click());
       signaturePicker.addEventListener("change", async () => {
@@ -303,8 +327,11 @@
             block.appendChild(image);
           }
           image.src = data;
-          image.style.width = Math.max(35, Math.min(180, Number(stampSize.value) || 88)) + "px";
+          image.style.width = clampNumber(stampSize.value,35,180,88) + "px";
           image.style.height = image.style.width;
+          image.style.top = clampNumber(stampTop.value,-80,220,55) + "px";
+          image.style.transform = "translateX(" + clampNumber(stampShift.value,-160,160,12) + "px)";
+          image.style.opacity = clampNumber(stampOpacity.value,10,100,88) / 100;
         } catch (error) { alert(error.message); }
       });
       signatureWidth.addEventListener("change", () => {
@@ -314,13 +341,30 @@
       stampSize.addEventListener("change", () => {
         const image = selectedSignBlock().querySelector(".stamp-overlay");
         if (image) {
-          const size = Math.max(35, Math.min(180, Number(stampSize.value) || 88)) + "px";
+          const size = clampNumber(stampSize.value,35,180,88) + "px";
           image.style.width = size;
           image.style.height = size;
         }
       });
+      stampTop.addEventListener("change", () => {
+        const image = selectedSignBlock().querySelector(".stamp-overlay");
+        if (image) image.style.top = clampNumber(stampTop.value,-80,220,55) + "px";
+      });
+      stampShift.addEventListener("change", () => {
+        const image = selectedSignBlock().querySelector(".stamp-overlay");
+        if (image) image.style.transform = "translateX(" + clampNumber(stampShift.value,-160,160,12) + "px)";
+      });
+      stampOpacity.addEventListener("change", () => {
+        const image = selectedSignBlock().querySelector(".stamp-overlay");
+        if (image) image.style.opacity = clampNumber(stampOpacity.value,10,100,88) / 100;
+      });
+      document.getElementById("centerStamp").addEventListener("click", () => {
+        stampTop.value = "55"; stampShift.value = "0";
+        const image = selectedSignBlock().querySelector(".stamp-overlay");
+        if (image) { image.style.top = "55px"; image.style.transform = "translateX(0px)"; }
+      });
       document.getElementById("removeSignature").addEventListener("click", () => {
-        selectedSignSpace().textContent = "";
+        selectedSignSpace().replaceChildren();
         signaturePicker.value = "";
       });
       document.getElementById("removeStamp").addEventListener("click", () => {
