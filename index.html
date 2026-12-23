@@ -245,6 +245,27 @@
       .brand{min-width:220px}
     }
 
+
+    /* Tata letak desktop mengikuti proporsi referensi visual pengguna */
+    .app{grid-template-rows:56px minmax(0,1fr) 54px}
+    .topbar{gap:clamp(16px,3.5vw,54px);padding:0 22px}
+    .brand{min-width:300px;font-size:20px}
+    .workspace{grid-template-columns:250px minmax(0,1fr) 300px}
+    .editor{grid-template-rows:56px 26px minmax(0,1fr)}
+    .page-stage{padding:14px 28px 30px}
+    .paper{width:760px;min-width:700px;min-height:1074px;padding:26px 50px 42px}
+    .letterhead{grid-template-columns:120px 1fr;min-height:100px}
+    .head-copy{font-size:21px;line-height:1.08}
+    .head-copy .address{font-size:15px;line-height:1.2}
+    .recipient-grid{gap:20px;min-height:112px}
+    .body-copy{margin-top:8px}
+    .signatures{gap:18px;margin-top:20px}
+    .zoom{gap:8px;padding:4px 8px}
+    .zoom button{border:0;background:transparent;font-size:18px;cursor:pointer;padding:0 3px;color:#26364d}
+    .component{box-shadow:0 1px 2px #17365b08}
+    @media(max-width:1200px){.workspace{grid-template-columns:230px minmax(0,1fr) 280px}.brand{min-width:245px;font-size:18px}.topbar{gap:14px}.paper{width:740px}}
+    @media(max-width:900px){.workspace{grid-template-columns:210px minmax(380px,1fr)}.right{display:none}.brand{min-width:220px}}
+
   </style>
 </head>
 <body>
@@ -292,7 +313,7 @@
         <button class="tool" type="button" data-command="bold" title="Tebal"><b>B</b></button><button class="tool" type="button" data-command="italic" title="Miring"><i>I</i></button><button class="tool" type="button" data-command="underline" title="Garis bawah"><u>U</u></button><button class="tool" type="button" data-command="strikeThrough" title="Coret">S̶</button>
         <button class="tool" type="button" data-command="foreColor" data-value="#c62828" title="Warna teks merah">A̲</button><button class="tool" type="button" data-command="removeFormat" title="Hapus format">🖉</button><span class="tool-sep"></span>
         <button class="tool" type="button" data-align="left" title="Rata kiri">☰</button><button class="tool" type="button" data-align="center" title="Rata tengah">≡</button><button class="tool" type="button" data-align="right" title="Rata kanan">☷</button><button class="tool" type="button" data-align="justify" title="Rata kiri kanan">↕</button><span class="tool-sep"></span>
-        <button class="tool">☷</button><button class="tool">☰</button><button class="tool">•••</button>
+        <button class="tool" type="button" data-command="insertUnorderedList" title="Daftar berpoin">☷</button><button class="tool" type="button" data-command="insertOrderedList" title="Daftar bernomor">☰</button><button class="tool" type="button" data-command="indent" title="Tambah indentasi">⇥</button><button class="tool" type="button" data-command="outdent" title="Kurangi indentasi">⇤</button>
       </div>
       <div class="ruler">1　 2　 3　 4　 5　 6　 7　 8　 9　 10　 11　 12　 13　 14　 15　 16　 17　 18</div>
       <div class="page-stage">
@@ -354,7 +375,7 @@
   <footer class="bottom">
     <div class="status"><span>Halaman: 1 dari 1</span><span>Ukuran: A4 (21,0 × 29,7 cm)</span><span>Margin: Kiri 3,00 cm &nbsp; Kanan 3,00 cm &nbsp; Atas 2,50 cm &nbsp; Bawah 2,50 cm</span></div>
     <div class="bottom-spacer"></div>
-    <div class="zoom">− &nbsp; <b>100%</b> &nbsp; +</div>
+    <div class="zoom"><button type="button" id="zoomOut" aria-label="Perkecil">−</button><b id="zoomValue">100%</b><button type="button" id="zoomIn" aria-label="Perbesar">+</button></div>
     <button class="bottom-btn" type="button" id="saveDraft" title="Simpan draf di perangkat">▣</button><button class="bottom-btn" type="button" id="restoreDraft" title="Pulihkan draf">↻</button>
     <button class="bottom-btn primary" type="button" title="Simpan surat ke daftar surat">▣ &nbsp;Simpan</button><button class="bottom-btn pdf">▣ &nbsp;Ekspor PDF</button><button class="bottom-btn" type="button" id="printDocument">▣ &nbsp;Cetak</button>
   </footer>
@@ -497,6 +518,7 @@
         });
         if (Number(signerSelect.value) >= total) signerSelect.value = "0";
         syncSignatureControls();
+        syncOfficialFields();
       };
       const signaturePicker = document.getElementById("signatureFile");
       const stampPicker = document.getElementById("stampFile");
@@ -520,9 +542,11 @@
           stampOpacity.value = Math.round((Number(stamp.style.opacity) || .88) * 100);
         }
       };
-      signerSelect.addEventListener("change", syncSignatureControls);
+      signerSelect.addEventListener("change", () => { syncSignatureControls(); syncOfficialFields(); });
       signatureCount.addEventListener("change", () => applySignatureCount(signatureCount.value));
-      applySignatureCount(signatureCount.value);\n      document.getElementById("saveOfficialDetails").addEventListener("click", saveOfficialDetails);
+      applySignatureCount(signatureCount.value);
+      syncOfficialFields();
+      document.getElementById("saveOfficialDetails").addEventListener("click", saveOfficialDetails);
       document.getElementById("uploadSignature").addEventListener("click", () => signaturePicker.click());
       document.getElementById("uploadStamp").addEventListener("click", () => stampPicker.click());
       signaturePicker.addEventListener("change", async () => {
@@ -678,6 +702,37 @@
           rememberSelection();
         });
       });
+
+      // Komponen surat pada panel kiri menjalankan aksi langsung pada lembar A4.
+      const componentButtons = Array.from(document.querySelectorAll(".component"));
+      const focusEditorAt = selector => {
+        const target = editor.querySelector(selector);
+        if (target) target.scrollIntoView({behavior:"smooth",block:"center"});
+        editor.focus();
+      };
+      const insertHtmlAtCursor = html => {
+        restoreSelection();
+        document.execCommand("insertHTML",false,html);
+        rememberSelection();
+      };
+      componentButtons.forEach((button,index) => button.addEventListener("click", () => {
+        if (index === 0) { focusEditorAt(".letterhead"); return; }
+        if (index === 1) { focusEditorAt(".body-copy"); return; }
+        if (index === 2) { insertHtmlAtCursor('<table style="width:100%;border-collapse:collapse" border="1"><tr><td>Isi tabel</td><td>Isi tabel</td></tr><tr><td>Isi tabel</td><td>Isi tabel</td></tr></table><p><br></p>'); return; }
+        if (index === 3) {
+          const input=document.createElement("input"); input.type="file"; input.accept="image/*";
+          input.addEventListener("change",async()=>{try{const data=await readImage(input.files&&input.files[0]);insertHtmlAtCursor('<img alt="Gambar surat" src="'+data+'" style="max-width:100%;height:auto">');}catch(error){alert(error.message);}});
+          input.click(); return;
+        }
+        if (index === 4) { insertHtmlAtCursor("<hr><p><br></p>"); return; }
+        if (index === 5) { restoreSelection(); document.execCommand("insertUnorderedList"); rememberSelection(); return; }
+        if (index >= 6 && index <= 8) { formatTab.click(); const panel=document.querySelector(".signature-tools"); if(panel)panel.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+        if (index === 9) { pageTab.click(); pagePanel.scrollIntoView({behavior:"smooth",block:"start"}); }
+      }));
+      let zoom=100;
+      const setZoom=value=>{zoom=Math.max(60,Math.min(140,value));paper.style.zoom=String(zoom/100);document.getElementById("zoomValue").textContent=zoom+"%";};
+      document.getElementById("zoomOut").addEventListener("click",()=>setZoom(zoom-10));
+      document.getElementById("zoomIn").addEventListener("click",()=>setZoom(zoom+10));
       document.getElementById("fontFamily").addEventListener("change", event => {
         restoreSelection();
         document.execCommand("fontName", false, event.target.value);
