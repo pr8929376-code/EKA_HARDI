@@ -317,9 +317,9 @@
         const index = Number(signerSelect.value) || 0;
         const block = signatureGrid.querySelector('[data-signature-space="' + index + '"]').closest(".sign-block");
         const saved = officialDetails[index] || {};
-        officialRole.value = saved.role !== undefined ? saved.role : block.querySelector(".sign-role").innerText.replace(/\\n/g,"\\n");
+        officialRole.value = saved.role !== undefined ? saved.role : block.querySelector(".sign-role").innerText.replace(/\n/g,"\n");
         officialName.value = saved.name !== undefined ? saved.name : block.querySelector(".sign-name").textContent;
-        officialId.value = saved.id !== undefined ? saved.id : ((block.querySelector(".sign-id") || {}).textContent || "").replace(/^NIP\\.?\\s*/i,"");
+        officialId.value = saved.id !== undefined ? saved.id : ((block.querySelector(".sign-id") || {}).textContent || "").replace(/^NIP\.?\s*/i,"");
       };
       const saveOfficialDetails = () => {
         const index = Number(signerSelect.value) || 0;
@@ -337,7 +337,7 @@
             idNode.className = "sign-id";
             block.appendChild(idNode);
           }
-          idNode.textContent = /^NIP\\.?\\s*/i.test(id) ? id : "NIP. " + id;
+          idNode.textContent = /^NIP\.?\s*/i.test(id) ? id : "NIP. " + id;
         } else if (idNode) idNode.remove();
         officialDetails[index] = {role,name,id};
         try { localStorage.setItem(officialStorageKey,JSON.stringify(officialDetails)); }
