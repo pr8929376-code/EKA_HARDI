@@ -1088,6 +1088,59 @@ html.force-mobile .editor>.page-stage>.paper{
     }
 
 
+
+    /* FINAL RESPONSIVE OVERRIDE: jangan hilangkan panel pengaturan pada HP */
+    @media(max-width:900px){
+      .app{height:auto!important;min-height:100dvh!important;grid-template-rows:auto minmax(0,1fr) auto!important}
+      .topbar{position:relative;min-height:56px;height:auto!important;flex-wrap:wrap;gap:8px;padding:8px 12px}
+      .brand{min-width:0;flex:1 0 100%;font-size:16px}
+      .main-nav{display:flex;max-width:100%;overflow-x:auto;gap:5px}
+      .nav-btn{flex:0 0 auto;font-size:12px;padding:0 10px}
+      .workspace{display:flex!important;flex-direction:column!important;min-height:0}
+      .left{display:block!important;order:0;max-height:none!important;overflow:visible;padding:10px 12px}
+      .left .new-doc{margin:4px 0 10px}
+      .left .component-list{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;padding-bottom:4px}
+      .left .component{flex:0 0 auto!important;min-width:104px}
+      .left .quick-list{display:flex;flex-wrap:nowrap;overflow-x:auto}
+      .editor{display:grid!important;order:1;min-height:650px;grid-template-rows:auto 26px minmax(500px,1fr)}
+      .toolbar{height:auto;min-height:48px;overflow-x:auto;flex-wrap:nowrap}
+      .page-stage{min-height:560px;overflow:auto;padding:12px}
+      .paper{margin:0 auto}
+      .right{display:block!important;order:2;width:100%;max-height:none;overflow:visible;border-left:0;border-top:1px solid #d5deea;box-shadow:none}
+      .right-tabs{position:sticky;top:0;z-index:4;background:#fff}
+      .panel{padding:14px 16px}
+      .bottom{position:sticky;bottom:0;z-index:5;min-height:48px;overflow-x:auto}
+    }
+    @media(max-width:680px){
+      .app{grid-template-rows:auto minmax(0,1fr) auto!important}
+      .topbar{padding:7px 9px;gap:7px}
+      .brand{font-size:14px}
+      .main-nav{width:100%;order:2}
+      .nav-btn{height:34px;padding:0 9px;font-size:11px}
+      .left{padding:8px}
+      .left .new-doc{height:34px;width:100%;margin:0 0 8px}
+      .side-heading{font-size:12px;margin:7px 0}
+      .left .component{height:34px;min-width:94px;font-size:11px}
+      .left .quick-list{display:flex;gap:4px}
+      .editor{min-height:0;grid-template-rows:44px 20px minmax(420px,1fr)}
+      .toolbar{height:44px;min-height:44px;padding:0 5px;gap:2px}
+      .tool{height:32px;min-width:29px;padding:0 5px;font-size:15px}
+      .ruler{height:20px;padding-left:8px;font-size:8px;letter-spacing:5px}
+      .page-stage{min-height:0;padding:8px 4px 16px;overflow:auto}
+      .page-stage:before{display:none}
+      .paper{width:calc(100vw - 16px)!important;min-width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;min-height:0;padding:18px 12px 26px;font-size:11pt}
+      .right{display:block!important}
+      .right-tabs{height:42px}
+      .right-tab{font-size:12px}
+      .panel{padding:12px 10px}
+      .panel h3{font-size:13px}
+      .setting-row{font-size:11px}
+      .signature-tools{gap:8px}
+      .bottom{position:sticky;bottom:0;padding:5px 6px;gap:5px}
+      .bottom-btn{height:32px;padding:0 8px;font-size:11px}
+      .status,.bottom-spacer{display:none}
+    }
+
 </style>
 </head>
 <body>
