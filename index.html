@@ -347,6 +347,12 @@
       }));
       const editor = document.querySelector(".paper");
       const initialDocumentHTML = editor.innerHTML;
+      try {
+        const existingDraft = localStorage.getItem("eka-hardi-draft");
+        if (existingDraft) editor.innerHTML = existingDraft;
+      } catch (error) {
+        /* Editor tetap memakai dokumen awal jika penyimpanan lokal tidak tersedia. */
+      }
       const identityKey = "eka-hardi-identity-v1";
       const defaultIdentity = {kabupaten:"CONTOH",kecamatan:"CONTOH",desa:"CONTOH",address:"Jl. Desa Contoh No. 01, Kode Pos 12345",email:"desa@contoh.go.id",website:"www.desa-contoh.go.id",code:"DS"};
       const readIdentity = () => {
@@ -482,13 +488,12 @@
         let sequence = 1;
         try { sequence = Number(localStorage.getItem(sequenceKey) || "0") + 1; localStorage.setItem(sequenceKey,String(sequence)); } catch (error) { sequence = 1; }
         const monthRoman = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][new Date().getMonth()];
-        const numberCell = editor.querySelector(".recipient-grid td:nth-child(3)");
         const typeCode = {umum:"UM",undangan:"UND",keterangan:"SK",tugas:"ST",pengantar:"SP"}[button.dataset.template] || "UM";
-        if (numberCell) numberCell.textContent = String(sequence).padStart(3,"0") + "/" + typeCode + "/" + (identity.code || "DS").toUpperCase() + "/" + monthRoman + "/" + new Date().getFullYear();
+        const letterNumber = String(sequence).padStart(3,"0") + "/" + typeCode + "/" + (identity.code || "DS").toUpperCase() + "/" + monthRoman + "/" + new Date().getFullYear();
         const dateNode = editor.querySelector(".date");
-        if (dateNode) dateNode.textContent = "[Nama Desa], " + dateText;
+        if (dateNode) dateNode.textContent = (identity.desa || "[Nama Desa]") + ", " + dateText;
         const recipient = editor.querySelector(".recipient-grid");
-        if (recipient) recipient.innerHTML = '<table><tr><td>Nomor</td><td>:</td><td>[nomor surat]</td></tr><tr><td>Sifat</td><td>:</td><td>Biasa</td></tr><tr><td>Lampiran</td><td>:</td><td>-</td></tr><tr><td>Perihal</td><td>:</td><td>' + data.subject + '</td></tr></table><div class="to">Kepada Yth.<br><br>[Nama penerima]<br>di –<br>&nbsp;&nbsp;&nbsp;&nbsp;Tempat</div>';
+        if (recipient) recipient.innerHTML = '<table><tr><td>Nomor</td><td>:</td><td>' + letterNumber + '</td></tr><tr><td>Sifat</td><td>:</td><td>Biasa</td></tr><tr><td>Lampiran</td><td>:</td><td>-</td></tr><tr><td>Perihal</td><td>:</td><td>' + data.subject + '</td></tr></table><div class="to">Kepada Yth.<br><br>[Nama penerima]<br>di –<br>&nbsp;&nbsp;&nbsp;&nbsp;Tempat</div>';
         const body = editor.querySelector(".body-copy");
         if (body) {
           body.replaceChildren();
