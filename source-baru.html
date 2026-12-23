@@ -961,12 +961,21 @@
         const recipient = editor.querySelector(".recipient-grid");
         if (recipient) recipient.innerHTML = '<table><tr><td>Nomor</td><td>:</td><td>' + letterNumber + '</td></tr><tr><td>Sifat</td><td>:</td><td>Biasa</td></tr><tr><td>Lampiran</td><td>:</td><td>-</td></tr><tr><td>Perihal</td><td>:</td><td>' + data.subject + '</td></tr></table><div class="to">Kepada Yth.<br><br>[Nama penerima]<br>di –<br>&nbsp;&nbsp;&nbsp;&nbsp;Tempat</div>';
         const body = editor.querySelector(".body-copy");
-        if (body) {
+        if (body && button.dataset.template === "undangan") {
+          body.innerHTML = '<p>Dengan hormat,</p><p>Sehubungan dengan [nama kegiatan], bersama ini kami mengundang Bapak/Ibu untuk hadir pada:</p><table class="invitation-details" style="width:82%;margin:8px auto 12px;border-collapse:collapse"><tr><td style="width:32%">Hari / Tanggal</td><td style="width:5%">:</td><td>[hari, tanggal]</td></tr><tr><td>Waktu</td><td>:</td><td>[waktu]</td></tr><tr><td>Tempat</td><td>:</td><td>[tempat]</td></tr><tr><td>Acara</td><td>:</td><td>[agenda]</td></tr></table><p>Demikian undangan ini disampaikan, atas perhatian dan kehadirannya diucapkan terima kasih.</p>';
+          paperSize.value = "f4";
+          orientation.value = "portrait";
+          document.getElementById("marginTop").value = "2.5";
+          document.getElementById("marginRight").value = "2.5";
+          document.getElementById("marginBottom").value = "2.5";
+          document.getElementById("marginLeft").value = "3";
+          applyPaperSettings();
+        } else if (body) {
           body.replaceChildren();
           data.body.split("\\n").forEach(line => {
             const p = document.createElement("p");
-            p.style.textIndent = line ? "0" : "0";
-            p.textContent = line || "\u00a0";
+            p.style.textIndent = "0";
+            p.textContent = line || "\\u00a0";
             body.appendChild(p);
           });
         }
