@@ -1779,3 +1779,28 @@ html.force-mobile .editor>.page-stage>.paper{
 })();</script>
 </body>
 </html>
+
+/* Perbaikan placeholder lambang: cegah teks LOGO/DESA pecah menjadi huruf vertikal */
+.letterhead .crest:not(:has(img)){
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:76px!important;height:88px!important;min-width:76px!important;
+  padding:4px!important;box-sizing:border-box!important;
+  font-family:Arial,sans-serif!important;font-size:12px!important;
+  font-weight:700!important;line-height:1.15!important;
+  text-align:center!important;white-space:normal!important;
+  overflow:hidden!important;overflow-wrap:normal!important;word-break:keep-all!important;
+  text-shadow:none!important;border:1px solid #b99b45!important;
+  border-radius:50%!important;background:#fffdf2!important;
+}
+@media screen and (max-width:760px){
+  .letterhead .crest:not(:has(img)){
+    width:48px!important;height:58px!important;min-width:48px!important;
+    padding:2px!important;font-size:9px!important;line-height:1.1!important;
+  }
+}
+@media print{
+  .letterhead .crest:not(:has(img)){
+    width:24mm!important;height:28mm!important;min-width:24mm!important;
+    font-size:9pt!important;line-height:1.1!important;
+  }
+}
