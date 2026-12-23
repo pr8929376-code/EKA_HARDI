@@ -795,6 +795,59 @@ html.force-mobile .editor>.page-stage>.paper{
  .paper img{max-width:100%;object-fit:contain}
 }
 
+
+/* FINAL DESKTOP REFERENCE PASS — stable three-column document workspace */
+@media screen and (min-width:1101px){
+  html,body{width:100%;height:100%;min-width:1100px;overflow:hidden}
+  .app{width:100%;height:100vh;min-height:680px;grid-template-rows:56px minmax(0,1fr) 54px;overflow:hidden}
+  .topbar{height:56px;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;gap:clamp(14px,3.2vw,48px);padding:0 20px}
+  .brand{flex:0 0 300px;min-width:0;font-size:20px}
+  .main-nav{flex:0 1 auto;min-width:0;gap:6px}
+  .nav-btn{height:42px;padding:0 clamp(10px,1.2vw,18px);font-size:14px}
+  .top-actions{flex:0 0 auto;margin-left:auto}
+  .workspace{height:100%;min-height:0;grid-template-columns:250px minmax(440px,1fr) 300px;overflow:hidden}
+  .left{min-width:0;max-height:100%;overflow-y:auto;padding:16px 15px 22px}
+  .editor{min-width:0;min-height:0;height:100%;grid-template-rows:56px 26px minmax(0,1fr);overflow:hidden}
+  .toolbar{height:56px;min-width:0;overflow-x:auto;overflow-y:hidden;padding:0 12px}
+  .ruler{height:26px}
+  .page-stage{min-width:0;min-height:0;height:100%;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:14px 24px 34px}
+  .page-stage>.paper{flex:0 0 auto;margin:0 auto 24px;max-width:none;box-sizing:border-box;transform:none;zoom:1}
+  .right{display:block!important;min-width:0;max-height:100%;overflow-x:hidden;overflow-y:auto}
+  .right-tabs{position:sticky;top:0;z-index:5}
+  .bottom{height:54px;min-width:0;overflow:hidden;flex-wrap:nowrap;padding:0 16px;gap:10px}
+  .status{flex:0 1 auto;min-width:0;white-space:nowrap}
+  .bottom-spacer{flex:1 1 auto;min-width:8px}
+}
+@media screen and (min-width:1101px) and (max-width:1280px){
+  .workspace{grid-template-columns:224px minmax(420px,1fr) 280px}
+  .brand{flex-basis:260px;font-size:18px}
+  .topbar{gap:12px;padding:0 14px}
+  .nav-btn{padding:0 9px;font-size:12px}
+  .page-stage{padding-left:12px;padding-right:12px}
+  .bottom{gap:7px;padding:0 10px}
+  .status{font-size:10px}
+}
+@media screen and (min-width:1101px){
+  .letterhead{position:relative!important;display:block!important;width:100%!important;min-height:108px!important}
+  .letterhead .crest{position:absolute!important;left:0!important;top:50%!important;transform:translateY(-50%)!important;width:86px!important;min-width:86px!important;height:96px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;line-height:1.1!important;text-align:center!important;font-size:15px!important}
+  .letterhead .head-copy{display:block!important;width:100%!important;max-width:100%!important;margin:0 auto!important;padding:0 4px!important;text-align:center!important;box-sizing:border-box!important}
+  .letterhead .head-copy .address{text-align:center!important}
+  .double-rule{width:100%;margin:8px 0 12px}
+}
+@media print{
+  @page{size:215mm 330mm;margin:0}
+  html,body{width:215mm!important;height:auto!important;min-width:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
+  .app,.workspace,.editor,.page-stage{display:block!important;width:215mm!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
+  .paper{display:block!important;position:relative!important;box-sizing:border-box!important;width:var(--paper-width,215mm)!important;min-width:var(--paper-width,215mm)!important;max-width:var(--paper-width,215mm)!important;min-height:var(--paper-height,330mm)!important;height:auto!important;margin:0!important;padding:var(--paper-padding-top,25mm) var(--paper-padding-right,30mm) var(--paper-padding-bottom,25mm) var(--paper-padding-left,30mm)!important;border:0!important;box-shadow:none!important;transform:none!important;zoom:1!important;overflow:visible!important;break-after:auto!important;page-break-after:auto!important;color:#000!important;font-family:"Times New Roman",Times,serif!important;font-size:12pt!important;line-height:1.15!important}
+  .letterhead{position:relative!important;display:block!important;width:100%!important;min-height:28mm!important}
+  .letterhead .crest{position:absolute!important;left:0!important;top:50%!important;transform:translateY(-50%)!important;width:24mm!important;min-width:24mm!important;height:26mm!important;display:flex!important;align-items:center!important;justify-content:center!important}
+  .letterhead .head-copy{display:block!important;width:100%!important;text-align:center!important;padding:0 2mm!important}
+  .letterhead .head-copy .address{text-align:center!important}
+  .signatures,.sign-block,.stamp-overlay{break-inside:avoid!important;page-break-inside:avoid!important}
+  .paper img{max-width:100%!important;object-fit:contain!important}
+  .topbar,.left,.right,.toolbar,.ruler,.bottom{display:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -1340,7 +1393,7 @@ html.force-mobile .editor>.page-stage>.paper{
         window.print();
       });
       document.querySelector(".bottom-btn.primary:not(#applyPageSettings)").addEventListener("click", saveCurrentDocument);
-      document.getElementById("helpButton").addEventListener("click", () => alert("Panduan singkat: pilih template di menu Template, ubah isi pada kertas A4, atur pejabat dan stempel di panel Format, lalu Simpan atau Cetak. Untuk PDF pilih Simpan sebagai PDF pada dialog cetak."));
+      document.getElementById("helpButton").addEventListener("click", () => alert("Panduan singkat: pilih template di menu Template, ubah isi pada kertas A4, atur pejabat dan stempel di panel Format, lalu Simpan atau Cetak. Ukuran bawaan kertas F4 (21,5 × 33 cm); untuk PDF pilih Simpan sebagai PDF pada dialog cetak."));
       document.getElementById("accountButton").addEventListener("click", () => openDialog(document.getElementById("settingsDialog")));
       const templateDialog = document.getElementById("templateDialog");
       const documentsDialog = document.getElementById("documentsDialog");
