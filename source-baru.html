@@ -431,6 +431,54 @@
   .paper>.signatures{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
 }
 
+
+/* RESPONSIVE FINAL: tata letak satu kolom untuk HP dan tablet */
+@media screen and (max-width:1100px){
+  html,body{width:100%!important;max-width:100%!important;min-width:320px!important;height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+  .app{display:grid!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:100vh!important;grid-template-rows:auto auto auto!important;overflow:visible!important}
+  .topbar{position:sticky!important;top:0!important;z-index:20!important;display:flex!important;min-height:54px!important;height:auto!important;width:100%!important;max-width:100%!important;padding:7px 10px!important;gap:10px!important;overflow-x:auto!important;white-space:nowrap!important}
+  .brand{flex:0 0 auto!important;min-width:0!important;font-size:15px!important}
+  .brand-mark{flex:0 0 28px!important;width:28px!important;height:30px!important}
+  .main-nav{display:flex!important;flex:0 0 auto!important;gap:4px!important}
+  .nav-btn{height:34px!important;padding:0 8px!important;font-size:11px!important}
+  .top-actions{flex:0 0 auto!important;margin-left:auto!important;gap:4px!important}
+  .workspace{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(620px,auto) auto!important;gap:0!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;overflow:visible!important}
+  .workspace>.left{display:block!important;grid-column:1!important;grid-row:1!important;width:100%!important;max-width:100%!important;min-width:0!important;max-height:190px!important;padding:8px 10px!important;overflow-x:auto!important;overflow-y:auto!important;border-right:0!important;border-bottom:1px solid #d7deea!important}
+  .left .new-doc{width:100%!important;height:36px!important;margin:0 0 8px!important}
+  .left .side-heading{font-size:12px!important;margin:5px 0!important}
+  .left .component-list,.left .quick-list{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;width:max-content!important;max-width:none!important;overflow:visible!important}
+  .left .component{flex:0 0 auto!important;width:auto!important;min-width:100px!important;height:34px!important;padding:0 9px!important;font-size:12px!important}
+  .left .quick{flex:0 0 auto!important;white-space:nowrap!important;padding:6px 9px!important;font-size:12px!important}
+  .left .side-divider{margin:7px -10px!important}
+  .workspace>.editor{display:grid!important;grid-column:1!important;grid-row:2!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:44px 18px minmax(560px,auto)!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:620px!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important}
+  .editor>.toolbar{grid-column:1!important;width:100%!important;max-width:100%!important;min-width:0!important;height:44px!important;padding:0 6px!important;overflow-x:auto!important}
+  .editor>.ruler{grid-column:1!important;width:100%!important;max-width:100%!important;min-width:0!important;height:18px!important;overflow:hidden!important}
+  .editor>.page-stage{grid-column:1!important;display:flex!important;justify-content:center!important;align-items:flex-start!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:560px!important;padding:8px!important;overflow:visible!important}
+  .page-stage>.paper{display:block!important;flex:0 0 calc(100% - 4px)!important;width:calc(100% - 4px)!important;min-width:0!important;max-width:calc(100% - 4px)!important;min-height:0!important;height:auto!important;margin:0 auto!important;padding:18px 14px 24px!important;box-sizing:border-box!important;overflow-wrap:anywhere!important;zoom:1!important;transform:none!important}
+  .paper>.letterhead,.paper>.double-rule,.paper>.date,.paper>.recipient-grid,.paper>.body-copy,.paper>.signatures{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+  .paper>.recipient-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important}
+  .paper>.recipient-grid table{width:100%!important;table-layout:fixed!important}
+  .paper>.body-copy{margin-left:0!important;margin-right:0!important;padding:0!important;overflow-wrap:anywhere!important}
+  .paper>.body-copy p{max-width:100%!important;overflow-wrap:anywhere!important}
+  .paper>.fields{width:100%!important;max-width:100%!important;margin-left:0!important;table-layout:fixed!important}
+  .paper>.signatures{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+  .workspace>.right{display:block!important;grid-column:1!important;grid-row:3!important;width:100%!important;max-width:100%!important;min-width:0!important;max-height:none!important;overflow:visible!important;border-left:0!important;border-top:1px solid #d7deea!important}
+  .right .panel{padding:12px!important}
+  .bottom{position:sticky!important;bottom:0!important;z-index:15!important;display:flex!important;flex-wrap:nowrap!important;width:100%!important;max-width:100%!important;min-height:52px!important;height:auto!important;padding:5px 8px!important;gap:6px!important;overflow-x:auto!important;background:#fff!important}
+  .status{display:none!important}
+  .bottom-spacer{display:none!important}
+  .zoom,.bottom-btn{flex:0 0 auto!important}
+}
+@media screen and (max-width:520px){
+  .workspace>.left{max-height:176px!important}
+  .paper{font-size:11pt!important}
+  .paper>.recipient-grid{font-size:9pt!important}
+  .paper>.signatures{gap:2px!important}
+  .paper .sign-role,.paper .sign-name,.paper .sign-id{font-size:9pt!important;overflow-wrap:anywhere!important}
+  .paper .sign-space{height:48px!important}
+  .right .panel{padding:9px!important}
+}
+
 </style>
 </head>
 <body>
