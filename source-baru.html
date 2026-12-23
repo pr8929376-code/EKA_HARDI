@@ -1309,5 +1309,31 @@ html.force-mobile .editor>.page-stage>.paper{
   window.addEventListener('resize',applyTouchLayout);
 })();
 </script>
+
+<script>
+/* F4 MOBILE PREVIEW: ukur lebar nyata kertas lalu tetapkan tinggi rasio 215:330 */
+(function(){
+  function fitF4Preview(){
+    if(!document.documentElement.classList.contains('force-mobile')) return;
+    var paper=document.querySelector('.page-stage > .paper');
+    if(!paper) return;
+    var width=paper.getBoundingClientRect().width;
+    if(width>0){
+      var height=width*(330/215);
+      paper.style.setProperty('height',height+'px','important');
+      paper.style.setProperty('min-height',height+'px','important');
+      paper.style.setProperty('max-height','none','important');
+      paper.style.setProperty('aspect-ratio','215 / 330','important');
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fitF4Preview);
+  else fitF4Preview();
+  window.addEventListener('load',fitF4Preview);
+  window.addEventListener('resize',fitF4Preview);
+  window.addEventListener('orientationchange',function(){setTimeout(fitF4Preview,120);});
+  setTimeout(fitF4Preview,250);
+  setTimeout(fitF4Preview,900);
+})();
+</script>
 </body>
 </html>
