@@ -1263,9 +1263,11 @@ html.force-mobile .bottom .zoom,html.force-mobile .bottom .bottom-btn{flex:0 0 a
 <script>
 (function(){
   function applyTouchLayout(){
-    var touch = (navigator.maxTouchPoints || 0) > 0 || ('ontouchstart' in window);
-    var smallScreen = Math.min(Number(screen.width)||9999, Number(screen.height)||9999) <= 1100;
-    if(touch && smallScreen) document.documentElement.classList.add('force-mobile');
+    var touch = (navigator.maxTouchPoints || 0) > 0 || ('ontouchstart' in window) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+    if(touch) {
+      document.documentElement.classList.add('force-mobile');
+      document.documentElement.setAttribute('data-layout-mode','mobile');
+    }
   }
   applyTouchLayout();
   window.addEventListener('orientationchange',applyTouchLayout);
