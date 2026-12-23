@@ -683,6 +683,17 @@ html.force-mobile .editor>.page-stage>.paper{
       box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px #b99b37;
     }
     .crest br{display:block}
+/* Lambang unggahan memakai gambar asli tanpa bingkai/ikon placeholder bawaan. */
+.crest.has-image{
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;text-shadow:none!important;padding:0!important;
+}
+.crest.has-image img{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;object-fit:contain!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;
+}
     .letterhead{grid-template-columns:120px minmax(0,1fr)!important;column-gap:8px}
     .head-copy{min-width:0}
     .page-stage{overflow:auto}
@@ -999,6 +1010,7 @@ html.force-mobile .editor>.page-stage>.paper{
         image.style.height = "100%";
         image.style.objectFit = "contain";
         image.style.display = "block";
+        target.classList.add("has-image");
         target.replaceChildren(image);
       };
       const applyCrest = (data, width) => {
@@ -1337,7 +1349,8 @@ html.force-mobile .editor>.page-stage>.paper{
           restoredCrestImage.src = savedCrestAfterDraft.data;
           restoredCrestImage.alt = "Lambang pemerintah desa";
           restoredCrestImage.decoding = "async";
-          restoredCrestImage.style.cssText = "display:block;width:100%;height:100%;object-fit:contain";
+          restoredCrestImage.style.cssText = "display:block;width:100%;height:100%;object-fit:contain;border:0;border-radius:0;background:transparent;box-shadow:none";
+          restoredCrestTarget.classList.add("has-image");
           restoredCrestTarget.replaceChildren(restoredCrestImage);
           const restoredCrestWidth = Math.max(35, Math.min(160, Number(savedCrestAfterDraft.width) || 76));
           restoredCrestTarget.style.width = restoredCrestWidth + "px";
