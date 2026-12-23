@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12396d">
+  <title>Aplikasi Pembuat Surat</title>
+  <style>
+    :root{font-family:Arial,Helvetica,sans-serif;color:#172033;background:#e9edf4;font-synthesis:none}
+    *{box-sizing:border-box}
+    body{margin:0;min-width:320px;height:100vh;overflow:hidden}
+    button,select,input{font:inherit}
+    button{cursor:pointer}
+    .app{height:100vh;display:grid;grid-template-rows:56px minmax(0,1fr) 54px}
+    .topbar{display:flex;align-items:center;gap:24px;padding:0 22px;background:linear-gradient(110deg,#123d76,#0d2c55);color:#fff;box-shadow:0 2px 8px #152b4b35;z-index:3}
+    .brand{display:flex;align-items:center;gap:10px;min-width:300px;font-size:20px;font-weight:700;white-space:nowrap}
+    .brand-mark{width:28px;height:32px;border-radius:5px;background:#fff;color:#1760c4;display:grid;place-items:center;font-size:20px}
+    .main-nav{display:flex;align-items:center;gap:8px;height:100%}
+    .nav-btn{height:42px;padding:0 18px;border:0;border-radius:7px;background:transparent;color:#eaf2ff;font-weight:600;white-space:nowrap}
+    .nav-btn.active{background:#1261d8;box-shadow:0 2px 5px #001c4d55}
+    .top-actions{margin-left:auto;display:flex;gap:22px;font-size:22px;align-items:center}
+    .workspace{min-height:0;display:grid;grid-template-columns:250px minmax(420px,1fr) 300px}
+    .left{background:#f3f6fc;border-right:1px solid #d7deea;overflow:auto;padding:16px 16px 22px}
+    .new-doc{width:100%;height:40px;background:#1260d5;border:0;border-radius:6px;color:white;font-weight:700;margin:22px 0 24px}
+    .side-heading{font-size:15px;font-weight:700;margin:0 0 10px}
+    .component-list{display:grid;gap:5px}
+    .component{height:37px;display:flex;align-items:center;gap:10px;padding:0 10px;background:#fff;border:1px solid #edf0f5;border-radius:5px;color:#182235;text-align:left;font-size:14px}
+    .component .ico{width:18px;text-align:center;color:#273d5c;font-size:16px}
+    .chev{margin-left:auto}
+    .side-divider{border:0;border-top:1px solid #dce3ed;margin:15px -16px}
+    .quick-list{display:grid;gap:4px}
+    .quick{border:0;background:transparent;text-align:left;padding:7px 9px;color:#26344a;font-size:14px}
+    .quick:before{content:'▱';font-size:18px;margin-right:10px;color:#263d5e}
+    .editor{min-width:0;display:grid;grid-template-rows:56px 26px minmax(0,1fr);background:#e9edf4;overflow:hidden}
+    .toolbar{display:flex;align-items:center;gap:5px;padding:0 15px;background:#fff;border-bottom:1px solid #d9dfe8;overflow-x:auto;white-space:nowrap}
+    .tool{height:34px;min-width:32px;padding:0 8px;border:1px solid transparent;border-radius:4px;background:#fff;color:#1d293a;font-size:17px}
+    .tool:hover,.tool.selected{background:#e7f0ff;border-color:#d5e5ff}
+    .tool select{border:0;background:transparent;max-width:135px;font-size:14px}
+    .tool .small{font-size:13px}
+    .tool-sep{height:25px;border-left:1px solid #e4e8ef;margin:0 5px}
+    .ruler{background:#fff;border-bottom:1px solid #dce1e8;color:#48566a;display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:10px;overflow:hidden}
+    .page-stage{overflow:auto;padding:14px 30px 30px;display:flex;justify-content:center;align-items:flex-start}
+    .paper{width:760px;min-width:700px;min-height:990px;background:#fff;box-shadow:0 2px 12px #1c2e4b20;padding:26px 50px 42px;color:#111;font-family:"Times New Roman",serif;font-size:16px;line-height:1.16}
+    .letterhead{display:grid;grid-template-columns:120px 1fr;align-items:center;min-height:100px}
+    .crest{width:76px;height:88px;margin:auto;display:grid;place-items:center;color:#17623c;font-size:48px;text-shadow:1px 1px #d7b72c}
+    .head-copy{text-align:center;font-weight:700;font-size:21px;line-height:1.08}
+    .head-copy .address{font-size:15px;font-weight:400;line-height:1.2}
+    .double-rule{border-top:5px double #111;margin:7px 0 12px}
+    .date{text-align:right;margin:10px 0 8px}
+    .recipient-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;min-height:112px}
+    .recipient-grid table{border-collapse:collapse}
+    .recipient-grid td{padding:0 3px 0 0;vertical-align:top}
+    .to{padding-top:18px}
+    .body-copy{margin-top:8px;text-align:justify}
+    .body-copy p{margin:0 0 12px;text-indent:34px}
+    .fields{margin:0 0 12px 46px;width:78%;border-collapse:collapse}
+    .fields td{padding:0 4px}
+    .signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px;text-align:center}
+    .sign-role{min-height:38px}
+    .sign-space{height:70px;display:grid;place-items:center;font-family:Arial,sans-serif;color:#1b2440;font-size:32px}
+    .sign-name{font-weight:700;text-decoration:underline}
+    .sign-id{font-size:14px}
+    .right{background:#fff;border-left:1px solid #d7deea;overflow:auto}
+    .right-tabs{height:48px;display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e0e5ed}
+    .right-tab{border:0;background:#fff;font-weight:700;color:#4c5668}
+    .right-tab.active{color:#145dc4;border-bottom:3px solid #1765d7}
+    .panel{padding:16px 17px;border-bottom:1px solid #e9edf2}
+    .panel h3{font-size:15px;margin:0 0 12px}
+    .align-group{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #dce2ea;border-radius:5px;overflow:hidden}
+    .align-group button{height:34px;border:0;border-right:1px solid #e0e5ed;background:white;font-size:17px}
+    .align-group button.active{background:#dceaff;color:#155fc7}
+    .setting-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;font-size:13px}
+    .setting-row select,.setting-row input{width:112px;height:30px;border:1px solid #d6dce5;border-radius:5px;padding:0 7px;background:white}
+    .tab-table{width:100%;border-collapse:collapse;border:1px solid #dfe4eb;font-size:12px;text-align:center}
+    .tab-table th,.tab-table td{padding:8px 5px;border-bottom:1px solid #e6eaf0}
+    .tab-table th{background:#f2f5f9}
+    .crest-card{display:flex;align-items:center;gap:12px}
+    .crest-preview{width:78px;height:90px;border:1px solid #e2e6ed;border-radius:5px;display:grid;place-items:center;font-size:42px}
+    .mini-actions{display:grid;gap:5px;flex:1}
+    .mini-actions button{height:30px;border:1px solid #dce1e8;border-radius:5px;background:#fff;font-size:12px}
+    .bottom{background:#fff;border-top:1px solid #d4dbe5;display:flex;align-items:center;padding:0 16px;gap:14px;white-space:nowrap;font-size:12px;overflow:hidden}
+    .status{display:flex;gap:14px;color:#394456;overflow:hidden}
+    .status span+span{border-left:1px solid #dce1e8;padding-left:14px}
+    .bottom-spacer{flex:1}
+    .zoom{display:flex;align-items:center;gap:9px;border:1px solid #dce2ea;border-radius:6px;padding:7px 9px;font-size:13px}
+    .bottom-btn{height:36px;padding:0 13px;border:1px solid #d7dee8;border-radius:6px;background:#fff;font-weight:600}
+    .bottom-btn.primary{background:#1260d5;color:#fff;border-color:#1260d5}
+    .bottom-btn.pdf{background:#e91d36;color:#fff;border-color:#e91d36}
+    @media(max-width:1050px){.workspace{grid-template-columns:210px minmax(380px,1fr)}.right{display:none}.brand{min-width:220px}.topbar{gap:12px}.nav-btn{padding:0 10px}}
+    @media(max-width:680px){body{overflow:auto}.app{min-height:100vh;height:auto;grid-template-rows:auto minmax(700px,1fr) auto}.topbar{min-height:56px;overflow-x:auto}.brand{min-width:auto;font-size:16px}.main-nav{display:none}.workspace{grid-template-columns:1fr}.left{display:none}.editor{min-height:700px}.paper{transform-origin:top center;min-width:680px}.page-stage{justify-content:flex-start}.bottom{min-height:54px;overflow-x:auto}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">▤</span> Aplikasi Pembuat Surat</div>
+    <nav class="main-nav" aria-label="Navigasi utama">
+      <button class="nav-btn active">▧ &nbsp;Buat Surat</button>
+      <button class="nav-btn">▢ &nbsp;Template</button>
+      <button class="nav-btn">▤ &nbsp;Daftar Surat</button>
+      <button class="nav-btn">⚙ &nbsp;Pengaturan</button>
+    </nav>
+    <div class="top-actions"><span title="Bantuan">ⓘ</span><span title="Akun">♙</span></div>
+  </header>
+  <main class="workspace">
+    <aside class="left">
+      <button class="new-doc">Surat Baru</button>
+      <h2 class="side-heading">Komponen Surat</h2>
+      <div class="component-list">
+        <button class="component"><span class="ico">▣</span>Kop Surat<span class="chev">›</span></button>
+        <button class="component"><span class="ico">T</span>Teks</button>
+        <button class="component"><span class="ico">▦</span>Tabel</button>
+        <button class="component"><span class="ico">▧</span>Gambar</button>
+        <button class="component"><span class="ico">―</span>Garis</button>
+        <button class="component"><span class="ico">☷</span>Daftar (• / 1.)</button>
+        <button class="component"><span class="ico">✍</span>Tanda Tangan</button>
+        <button class="component"><span class="ico">♧</span>Paraf</button>
+        <button class="component"><span class="ico">♙</span>Stempel</button>
+        <button class="component"><span class="ico">▢</span>Halaman &amp; Margin</button>
+      </div>
+      <hr class="side-divider">
+      <h2 class="side-heading">Template Cepat</h2>
+      <div class="quick-list">
+        <button class="quick">Surat Umum</button>
+        <button class="quick">Surat Undangan</button>
+        <button class="quick">Surat Keterangan</button>
+        <button class="quick">Surat Tugas</button>
+      </div>
+    </aside>
+    <section class="editor" aria-label="Area kerja dokumen">
+      <div class="toolbar">
+        <button class="tool" title="Urungkan">↶</button><button class="tool" title="Ulangi">↷</button><span class="tool-sep"></span>
+        <button class="tool"><select aria-label="Jenis huruf"><option>Times New Roman</option><option>Arial</option><option>Calibri</option></select></button>
+        <button class="tool"><select aria-label="Ukuran huruf"><option>12</option><option>11</option><option>14</option><option>16</option></select></button>
+        <button class="tool selected"><b>B</b></button><button class="tool"><i>I</i></button><button class="tool"><u>U</u></button><button class="tool">S̶</button>
+        <button class="tool">A̲</button><button class="tool">🖉</button><span class="tool-sep"></span>
+        <button class="tool">☰</button><button class="tool">≡</button><button class="tool selected">☷</button><button class="tool">↕</button><span class="tool-sep"></span>
+        <button class="tool">☷</button><button class="tool">☰</button><button class="tool">•••</button>
+      </div>
+      <div class="ruler">1　 2　 3　 4　 5　 6　 7　 8　 9　 10　 11　 12　 13　 14　 15　 16　 17　 18</div>
+      <div class="page-stage">
+        <article class="paper" contenteditable="true" spellcheck="false" aria-label="Lembar surat yang dapat diedit">
+          <div class="letterhead">
+            <div class="crest">♜</div>
+            <div class="head-copy">PEMERINTAH KABUPATEN CONTOH<br>KECAMATAN CONTOH<br>DESA CONTOH
+              <div class="address">Jl. Desa Contoh No. 01, Kode Pos 12345<br>Email: desa@contoh.go.id | Website: www.desa-contoh.go.id</div>
+            </div>
+          </div>
+          <div class="double-rule"></div>
+          <div class="date">Contoh, 20 Januari 2025</div>
+          <div class="recipient-grid">
+            <table><tr><td>Nomor</td><td>:</td><td>................................</td></tr><tr><td>Sifat</td><td>:</td><td>Biasa</td></tr><tr><td>Lampiran</td><td>:</td><td>................................</td></tr><tr><td>Perihal</td><td>:</td><td>Undangan</td></tr></table>
+            <div class="to">Kepada Yth.<br><br>................................................<br>di –<br>&nbsp;&nbsp;&nbsp;&nbsp;Tempat</div>
+          </div>
+          <div class="body-copy">
+            <p>Dengan hormat,</p>
+            <p>Sehubungan dengan ............................................................, bersama ini kami mengundang Bapak/Ibu untuk hadir pada:</p>
+            <table class="fields"><tr><td>Hari / Tanggal</td><td>:</td><td>........................................</td></tr><tr><td>Waktu</td><td>:</td><td>........................................</td></tr><tr><td>Tempat</td><td>:</td><td>........................................</td></tr><tr><td>Acara</td><td>:</td><td>........................................</td></tr></table>
+            <p>Demikian undangan ini disampaikan, atas perhatian dan kehadirannya diucapkan terima kasih.</p>
+          </div>
+          <div class="signatures">
+            <div><div class="sign-role">Mengetahui,<br>Camat Contoh</div><div class="sign-space">✍</div><div class="sign-name">NAMA TERANG, S.STP., M.Si.</div><div class="sign-id">NIP. 19800101 200003 1 001</div></div>
+            <div><div class="sign-role">Ketua BPD<br>Desa Contoh</div><div class="sign-space">✍</div><div class="sign-name">NAMA TERANG</div></div>
+            <div><div class="sign-role">Kepala Desa Contoh</div><div class="sign-space">✍</div><div class="sign-name">NAMA TERANG</div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <aside class="right">
+      <div class="right-tabs"><button class="right-tab active">Format</button><button class="right-tab">Halaman</button></div>
+      <section class="panel"><h3>Perataan Teks</h3><div class="align-group"><button>☰</button><button class="active">≡</button><button>☷</button><button>▤</button></div></section>
+      <section class="panel"><h3>Spasi</h3><div class="setting-row"><span>Jarak Baris</span><select><option>1,15</option><option>1,0</option><option>1,5</option><option>2,0</option></select></div><div class="setting-row"><span>Jarak Paragraf</span><span></span></div><div class="setting-row"><span>Sebelum</span><input value="0 pt"><span>Sesudah</span><input value="6 pt"></div></section>
+      <section class="panel"><h3>Indentasi</h3><div class="setting-row"><span>Kiri</span><input value="0,00 cm"></div><div class="setting-row"><span>Kanan</span><input value="0,00 cm"></div></section>
+      <section class="panel"><h3>Titik Rata (Tab Stop)</h3><table class="tab-table"><tr><th>Posisi (cm)</th><th>Jenis</th></tr><tr><td>3,00</td><td>Titik-titik (……)</td></tr><tr><td>8,00</td><td>Titik-titik (……)</td></tr></table></section>
+      <section class="panel"><h3>Kop Surat</h3><div class="crest-card"><div class="crest-preview">♜</div><div class="mini-actions"><button>♧ &nbsp;Ganti Gambar</button><button>▧ &nbsp;Atur Ukuran</button><button>▤ &nbsp;Hapus</button></div></div></section>
+    </aside>
+  </main>
+  <footer class="bottom">
+    <div class="status"><span>Halaman: 1 dari 1</span><span>Ukuran: A4 (21,0 × 29,7 cm)</span><span>Margin: Kiri 3,00 cm &nbsp; Kanan 3,00 cm &nbsp; Atas 2,50 cm &nbsp; Bawah 2,50 cm</span></div>
+    <div class="bottom-spacer"></div>
+    <div class="zoom">− &nbsp; <b>100%</b> &nbsp; +</div>
+    <button class="bottom-btn">▣</button><button class="bottom-btn">▣</button>
+    <button class="bottom-btn primary">▣ &nbsp;Simpan</button><button class="bottom-btn pdf">▣ &nbsp;Ekspor PDF</button><button class="bottom-btn">▣ &nbsp;Cetak</button>
+  </footer>
+</div>
+</body>
+</html>
