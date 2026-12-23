@@ -1325,6 +1325,28 @@ html.force-mobile .editor>.page-stage>.paper{
       } catch (error) {
         /* Editor tetap memakai dokumen awal jika penyimpanan lokal tidak tersedia. */
       }
+
+      // Draf surat dipulihkan setelah skrip unggah logo berjalan. Terapkan kembali
+      // lambang tersimpan ke elemen kop agar draf lama tidak menimpa logo terbaru.
+      try {
+        const savedCrestAfterDraft = JSON.parse(localStorage.getItem("eka-hardi-crest-v1") || "null");
+        const restoredCrestTarget = editor.querySelector("#letterheadCrest");
+        if (savedCrestAfterDraft && typeof savedCrestAfterDraft.data === "string" &&
+            savedCrestAfterDraft.data.startsWith("data:image/") && restoredCrestTarget) {
+          const restoredCrestImage = document.createElement("img");
+          restoredCrestImage.src = savedCrestAfterDraft.data;
+          restoredCrestImage.alt = "Lambang pemerintah desa";
+          restoredCrestImage.decoding = "async";
+          restoredCrestImage.style.cssText = "display:block;width:100%;height:100%;object-fit:contain";
+          restoredCrestTarget.replaceChildren(restoredCrestImage);
+          const restoredCrestWidth = Math.max(35, Math.min(160, Number(savedCrestAfterDraft.width) || 76));
+          restoredCrestTarget.style.width = restoredCrestWidth + "px";
+          restoredCrestTarget.style.height = Math.round(restoredCrestWidth * 1.15) + "px";
+        }
+      } catch (error) {
+        console.warn("Lambang kop belum dapat diterapkan setelah pemulihan draf:", error);
+      }
+
       const identityKey = "eka-hardi-identity-v1";
       const defaultIdentity = {kabupaten:"CONTOH",kecamatan:"CONTOH",desa:"CONTOH",address:"Jl. Desa Contoh No. 01, Kode Pos 12345",email:"desa@contoh.go.id",website:"www.desa-contoh.go.id",code:"DS"};
       const readIdentity = () => {
