@@ -87,7 +87,7 @@
     .bottom-btn{height:36px;padding:0 13px;border:1px solid #d7dee8;border-radius:6px;background:#fff;font-weight:600}
     .bottom-btn.primary{background:#1260d5;color:#fff;border-color:#1260d5}
     .bottom-btn.pdf{background:#e91d36;color:#fff;border-color:#e91d36}
-    @media(max-width:1200px){.workspace{grid-template-columns:230px minmax(0,1fr) 280px}.brand{min-width:250px}.topbar{gap:18px}.nav-btn{padding:0 11px}}
+    @media print{body{height:auto;overflow:visible;background:#fff}.topbar,.left,.right,.toolbar,.ruler,.bottom{display:none!important}.app,.workspace,.editor,.page-stage{display:block;height:auto;overflow:visible;background:#fff;padding:0}.paper{box-shadow:none;margin:0 auto;min-height:0;break-after:page}}\n    @media(max-width:1200px){.workspace{grid-template-columns:230px minmax(0,1fr) 280px}.brand{min-width:250px}.topbar{gap:18px}.nav-btn{padding:0 11px}}
     @media(max-width:900px){.workspace{grid-template-columns:210px minmax(380px,1fr)}.right{display:none}.brand{min-width:220px}.topbar{gap:12px}}
     @media(max-width:680px){body{overflow:auto}.app{min-height:100vh;height:auto;grid-template-rows:auto minmax(700px,1fr) auto}.topbar{min-height:56px;overflow-x:auto}.brand{min-width:auto;font-size:16px}.main-nav{display:none}.workspace{grid-template-columns:1fr}.left{display:none}.editor{min-height:700px}.paper{transform-origin:top center;min-width:680px}.page-stage{justify-content:flex-start}.bottom{min-height:54px;overflow-x:auto}}
   </style>
@@ -131,12 +131,12 @@
     </aside>
     <section class="editor" aria-label="Area kerja dokumen">
       <div class="toolbar">
-        <button class="tool" title="Urungkan">↶</button><button class="tool" title="Ulangi">↷</button><span class="tool-sep"></span>
-        <button class="tool"><select aria-label="Jenis huruf"><option>Times New Roman</option><option>Arial</option><option>Calibri</option></select></button>
-        <button class="tool"><select aria-label="Ukuran huruf"><option>12</option><option>11</option><option>14</option><option>16</option></select></button>
-        <button class="tool selected"><b>B</b></button><button class="tool"><i>I</i></button><button class="tool"><u>U</u></button><button class="tool">S̶</button>
-        <button class="tool">A̲</button><button class="tool">🖉</button><span class="tool-sep"></span>
-        <button class="tool">☰</button><button class="tool">≡</button><button class="tool selected">☷</button><button class="tool">↕</button><span class="tool-sep"></span>
+        <button class="tool" type="button" data-command="undo" title="Urungkan">↶</button><button class="tool" type="button" data-command="redo" title="Ulangi">↷</button><span class="tool-sep"></span>
+        <button class="tool"><select id="fontFamily" aria-label="Jenis huruf"><option>Times New Roman</option><option>Arial</option><option>Calibri</option></select></button>
+        <button class="tool"><select id="fontSize" aria-label="Ukuran huruf"><option>12</option><option>11</option><option>14</option><option>16</option></select></button>
+        <button class="tool" type="button" data-command="bold" title="Tebal"><b>B</b></button><button class="tool" type="button" data-command="italic" title="Miring"><i>I</i></button><button class="tool" type="button" data-command="underline" title="Garis bawah"><u>U</u></button><button class="tool" type="button" data-command="strikeThrough" title="Coret">S̶</button>
+        <button class="tool" type="button" data-command="foreColor" data-value="#c62828" title="Warna teks merah">A̲</button><button class="tool" type="button" data-command="removeFormat" title="Hapus format">🖉</button><span class="tool-sep"></span>
+        <button class="tool" type="button" data-align="left" title="Rata kiri">☰</button><button class="tool" type="button" data-align="center" title="Rata tengah">≡</button><button class="tool" type="button" data-align="right" title="Rata kanan">☷</button><button class="tool" type="button" data-align="justify" title="Rata kiri kanan">↕</button><span class="tool-sep"></span>
         <button class="tool">☷</button><button class="tool">☰</button><button class="tool">•••</button>
       </div>
       <div class="ruler">1　 2　 3　 4　 5　 6　 7　 8　 9　 10　 11　 12　 13　 14　 15　 16　 17　 18</div>
@@ -170,9 +170,9 @@
     </section>
     <aside class="right">
       <div class="right-tabs" role="tablist" aria-label="Panel pengaturan"><button class="right-tab active" id="formatTab" type="button" role="tab" aria-selected="true" aria-controls="formatPanel">Format</button><button class="right-tab" id="pageTab" type="button" role="tab" aria-selected="false" aria-controls="pagePanel">Halaman</button></div>
-      <div id="formatPanel" role="tabpanel" aria-labelledby="formatTab"><section class="panel"><h3>Perataan Teks</h3><div class="align-group"><button>☰</button><button class="active">≡</button><button>☷</button><button>▤</button></div></section>
-      <section class="panel"><h3>Spasi</h3><div class="setting-row"><span>Jarak Baris</span><select><option>1,15</option><option>1,0</option><option>1,5</option><option>2,0</option></select></div><div class="setting-row"><span>Jarak Paragraf</span><span></span></div><div class="setting-row"><span>Sebelum</span><input value="0 pt"><span>Sesudah</span><input value="6 pt"></div></section>
-      <section class="panel"><h3>Indentasi</h3><div class="setting-row"><span>Kiri</span><input value="0,00 cm"></div><div class="setting-row"><span>Kanan</span><input value="0,00 cm"></div></section>
+      <div id="formatPanel" role="tabpanel" aria-labelledby="formatTab"><section class="panel"><h3>Perataan Teks</h3><div class="align-group"><button type="button" data-align="left" title="Rata kiri">☰</button><button type="button" data-align="center" title="Rata tengah">≡</button><button type="button" data-align="right" title="Rata kanan">☷</button><button type="button" data-align="justify" class="active" title="Rata kiri kanan">▤</button></div></section>
+      <section class="panel"><h3>Spasi</h3><div class="setting-row"><label for="lineSpacing">Jarak Baris</label><select id="lineSpacing"><option value="1.15">1,15</option><option value="1">1,0</option><option value="1.5">1,5</option><option value="2">2,0</option></select></div><div class="setting-row"><span>Jarak Paragraf</span><span></span></div><div class="setting-row"><span>Sebelum</span><input value="0 pt"><span>Sesudah</span><input value="6 pt"></div></section>
+      <section class="panel"><h3>Indentasi</h3><div class="setting-row"><label for="indentLeft">Kiri</label><input id="indentLeft" type="number" min="0" max="10" step="0.1" value="0"></div><div class="setting-row"><label for="indentRight">Kanan</label><input id="indentRight" type="number" min="0" max="10" step="0.1" value="0"></div></section>
       <section class="panel"><h3>Titik Rata (Tab Stop)</h3><table class="tab-table"><tr><th>Posisi (cm)</th><th>Jenis</th></tr><tr><td>3,00</td><td>Titik-titik (……)</td></tr><tr><td>8,00</td><td>Titik-titik (……)</td></tr></table></section>
       <section class="panel"><h3>Kop Surat</h3><input id="crestFile" type="file" accept="image/*" hidden><div class="crest-card"><div class="crest-preview" id="crestPreview" aria-label="Pratinjau lambang daerah">♜</div><div class="mini-actions"><button type="button" id="changeCrest">♧ &nbsp;Ganti Gambar</button><button>▧ &nbsp;Atur Ukuran</button><button>▤ &nbsp;Hapus</button></div></div></section></div><div id="pagePanel" role="tabpanel" aria-labelledby="pageTab" hidden><section class="panel"><h3>Ukuran Kertas</h3><div class="setting-row"><label for="paperSize">Ukuran</label><select id="paperSize"><option value="a4">A4 (21,0 × 29,7 cm)</option><option value="f4">F4 (21,5 × 33,0 cm)</option><option value="letter">Letter (21,6 × 27,9 cm)</option></select></div><div class="setting-row"><label for="orientation">Orientasi</label><select id="orientation"><option value="portrait">Potret</option><option value="landscape">Lanskap</option></select></div></section><section class="panel"><h3>Margin Halaman</h3><div class="setting-row"><label for="marginTop">Atas (cm)</label><input id="marginTop" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginRight">Kanan (cm)</label><input id="marginRight" type="number" min="0" max="10" step="0.1" value="3"></div><div class="setting-row"><label for="marginBottom">Bawah (cm)</label><input id="marginBottom" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginLeft">Kiri (cm)</label><input id="marginLeft" type="number" min="0" max="10" step="0.1" value="3"></div><button type="button" class="bottom-btn primary" id="applyPageSettings">Terapkan Pengaturan</button></section></div>
     </aside>
@@ -181,8 +181,8 @@
     <div class="status"><span>Halaman: 1 dari 1</span><span>Ukuran: A4 (21,0 × 29,7 cm)</span><span>Margin: Kiri 3,00 cm &nbsp; Kanan 3,00 cm &nbsp; Atas 2,50 cm &nbsp; Bawah 2,50 cm</span></div>
     <div class="bottom-spacer"></div>
     <div class="zoom">− &nbsp; <b>100%</b> &nbsp; +</div>
-    <button class="bottom-btn">▣</button><button class="bottom-btn">▣</button>
-    <button class="bottom-btn primary">▣ &nbsp;Simpan</button><button class="bottom-btn pdf">▣ &nbsp;Ekspor PDF</button><button class="bottom-btn">▣ &nbsp;Cetak</button>
+    <button class="bottom-btn" type="button" id="saveDraft" title="Simpan draf di perangkat">▣</button><button class="bottom-btn" type="button" id="restoreDraft" title="Pulihkan draf">↻</button>
+    <button class="bottom-btn primary">▣ &nbsp;Simpan</button><button class="bottom-btn pdf">▣ &nbsp;Ekspor PDF</button><button class="bottom-btn" type="button" id="printDocument">▣ &nbsp;Cetak</button>
   </footer>
 </div>
   <script>
@@ -224,6 +224,84 @@
           otherPanel.hidden = !active;
         });
       }));
+      const editor = document.querySelector(".paper");
+      let savedRange = null;
+      const rememberSelection = () => {
+        const selection = window.getSelection();
+        if (selection && selection.rangeCount && editor.contains(selection.anchorNode)) {
+          savedRange = selection.getRangeAt(0).cloneRange();
+        }
+      };
+      const restoreSelection = () => {
+        if (!savedRange) return;
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(savedRange);
+        editor.focus();
+      };
+      editor.addEventListener("keyup", rememberSelection);
+      editor.addEventListener("mouseup", rememberSelection);
+      editor.addEventListener("input", rememberSelection);
+      document.querySelectorAll(".toolbar [data-command]").forEach(button => {
+        button.addEventListener("mousedown", event => event.preventDefault());
+        button.addEventListener("click", () => {
+          restoreSelection();
+          const command = button.dataset.command;
+          if (command === "foreColor") document.execCommand(command, false, button.dataset.value);
+          else document.execCommand(command, false, null);
+          rememberSelection();
+        });
+      });
+      document.querySelectorAll("[data-align]").forEach(button => {
+        button.addEventListener("mousedown", event => event.preventDefault());
+        button.addEventListener("click", () => {
+          restoreSelection();
+          const align = button.dataset.align;
+          document.execCommand("justify" + align.charAt(0).toUpperCase() + align.slice(1), false, null);
+          document.querySelectorAll("[data-align]").forEach(item => item.classList.toggle("active", item === button));
+          rememberSelection();
+        });
+      });
+      document.getElementById("fontFamily").addEventListener("change", event => {
+        restoreSelection();
+        document.execCommand("fontName", false, event.target.value);
+        rememberSelection();
+      });
+      document.getElementById("fontSize").addEventListener("change", event => {
+        restoreSelection();
+        const sizes = {"11":"2","12":"3","14":"4","16":"5"};
+        document.execCommand("fontSize", false, sizes[event.target.value] || "3");
+        rememberSelection();
+      });
+      document.getElementById("lineSpacing").addEventListener("change", event => {
+        editor.style.lineHeight = event.target.value;
+      });
+      const applyIndent = () => {
+        const left = Math.max(0, Number(document.getElementById("indentLeft").value) || 0);
+        const right = Math.max(0, Number(document.getElementById("indentRight").value) || 0);
+        editor.style.paddingLeft = (3 + left) + "cm";
+        editor.style.paddingRight = (3 + right) + "cm";
+      };
+      document.getElementById("indentLeft").addEventListener("change", applyIndent);
+      document.getElementById("indentRight").addEventListener("change", applyIndent);
+      document.getElementById("saveDraft").addEventListener("click", () => {
+        try {
+          localStorage.setItem("eka-hardi-draft", editor.innerHTML);
+          alert("Draf surat disimpan pada perangkat ini.");
+        } catch (error) {
+          alert("Penyimpanan lokal tidak tersedia pada browser ini.");
+        }
+      });
+      document.getElementById("restoreDraft").addEventListener("click", () => {
+        try {
+          const draft = localStorage.getItem("eka-hardi-draft");
+          if (draft) editor.innerHTML = draft;
+          else alert("Belum ada draf tersimpan pada perangkat ini.");
+        } catch (error) {
+          alert("Draf tidak dapat dibaca dari penyimpanan lokal.");
+        }
+      });
+      document.getElementById("printDocument").addEventListener("click", () => window.print());
       applyPageSettings.addEventListener("click", () => {
         const dimensions = {
           a4: [210, 297],
