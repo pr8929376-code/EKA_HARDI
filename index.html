@@ -556,6 +556,18 @@ html.force-mobile .right .panel{padding:10px!important}
 html.force-mobile .bottom{position:sticky!important;bottom:0!important;display:flex!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;padding:5px!important;gap:5px!important;z-index:30!important}
 html.force-mobile .bottom .status,html.force-mobile .bottom .bottom-spacer{display:none!important}
 html.force-mobile .bottom .zoom,html.force-mobile .bottom .bottom-btn{flex:0 0 auto!important}
+
+/* MOBILE PAPER PROPORTION: preview remains portrait F4 while scrolling vertically */
+html.force-mobile .editor>.page-stage{align-items:flex-start!important;overflow-x:hidden!important;overflow-y:visible!important}
+html.force-mobile .page-stage>.paper{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  height:auto!important;
+  min-height:calc((100vw - 14px) * 1.5349)!important;
+  aspect-ratio:215 / 330!important;
+  flex:0 0 100%!important;
+  margin:0 auto!important;
+  box-sizing:border-box!important;
+}
 </style>
 </head>
 <body>
