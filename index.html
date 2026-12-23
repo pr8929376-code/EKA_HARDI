@@ -351,7 +351,40 @@
       .body-copy{font-size:10px}
     }
 
-  </style>
+  
+    /* Koreksi lebar lembar A4 di ponsel: cegah grid/flex mengecilkan kertas */
+    @media screen and (max-width:760px){
+      .workspace{
+        display:grid !important;
+        grid-template-columns:minmax(0,1fr) !important;
+        grid-template-rows:auto minmax(0,1fr) !important;
+        width:100vw !important;
+        min-width:0 !important;
+      }
+      .workspace > .left{grid-column:1;grid-row:1;width:100%;min-width:0}
+      .workspace > .editor{
+        grid-column:1;grid-row:2;
+        display:grid;grid-template-columns:minmax(0,1fr);
+        width:100%;min-width:0;max-width:100vw;
+      }
+      .editor > .page-stage{
+        display:flex;width:100%;min-width:0;max-width:100vw;
+        box-sizing:border-box;justify-content:center;align-items:flex-start;
+        padding:8px;overflow:auto;
+      }
+      .page-stage > .paper{
+        display:block;box-sizing:border-box;
+        flex:0 0 calc(100vw - 16px) !important;
+        width:calc(100vw - 16px) !important;
+        min-width:0 !important;max-width:calc(100vw - 16px) !important;
+        margin:0 auto;overflow-wrap:anywhere;
+      }
+      .paper .recipient-grid{min-width:0}
+      .paper .recipient-grid table{table-layout:fixed}
+      .paper .signatures{min-width:0}
+    }
+
+</style>
 </head>
 <body>
 <div class="app">
