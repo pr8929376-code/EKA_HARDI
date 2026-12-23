@@ -210,6 +210,11 @@
       <section class="panel"><h3>Tanda Tangan &amp; Stempel</h3><div class="signature-tools">
         <label for="signatureCount">Jumlah kolom tanda tangan</label><select id="signatureCount"><option value="1">1 pejabat</option><option value="2">2 pejabat</option><option value="3" selected>3 pejabat</option><option value="4">4 pejabat</option></select>
         <label for="signerSelect">Kolom pejabat yang diatur</label><select id="signerSelect"><option value="0">Camat</option><option value="1">Ketua BPD</option><option value="2">Kepala Desa</option></select>
+        <label for="officialRole">Jabatan / keterangan penandatangan</label><textarea id="officialRole" rows="2" maxlength="120" placeholder="Contoh: Kepala Desa"></textarea>
+        <label for="officialName">Nama lengkap pejabat</label><input id="officialName" type="text" maxlength="120" placeholder="Nama lengkap">
+        <label for="officialId">NIP / identitas (opsional)</label><input id="officialId" type="text" maxlength="80" placeholder="NIP. ...">
+        <button type="button" class="upload-btn" id="saveOfficialDetails">Simpan identitas pejabat terpilih</button>
+        <div class="tool-note">Jabatan, nama, dan NIP diatur untuk setiap kolom pejabat secara terpisah dan disimpan pada browser/perangkat ini.</div>
         <input id="signatureFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" class="upload-btn" id="uploadSignature">✍ Unggah tanda tangan</button>
         <label for="signatureWidth">Lebar tanda tangan (px)</label><input id="signatureWidth" type="number" min="35" max="220" value="145">
         <input id="stampFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" class="upload-btn" id="uploadStamp">◉ Unggah stempel</button>
@@ -289,6 +294,58 @@
       const signatureCount = document.getElementById("signatureCount");
       const signatureGrid = document.querySelector(".signatures");
       const signerNames = ["Camat","Ketua BPD","Kepala Desa","Pejabat 4"];
+      const officialStorageKey = "eka-hardi-signers-v1";
+      const officialRole = document.getElementById("officialRole");
+      const officialName = document.getElementById("officialName");
+      const officialId = document.getElementById("officialId");
+      const readOfficialDetails = () => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(officialStorageKey) || "[]");
+          return Array.isArray(saved) ? saved : [];
+        } catch (error) { return []; }
+      };
+      const officialDetails = readOfficialDetails();
+      const roleLines = value => String(value || "").split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
+      const renderRole = (target,value) => {
+        target.replaceChildren();
+        roleLines(value).forEach((line,index) => {
+          if (index) target.appendChild(document.createElement("br"));
+          target.appendChild(document.createTextNode(line));
+        });
+      };
+      const syncOfficialFields = () => {
+        const index = Number(signerSelect.value) || 0;
+        const block = signatureGrid.querySelector('[data-signature-space="' + index + '"]').closest(".sign-block");
+        const saved = officialDetails[index] || {};
+        officialRole.value = saved.role !== undefined ? saved.role : block.querySelector(".sign-role").innerText.replace(/\\n/g,"\\n");
+        officialName.value = saved.name !== undefined ? saved.name : block.querySelector(".sign-name").textContent;
+        officialId.value = saved.id !== undefined ? saved.id : ((block.querySelector(".sign-id") || {}).textContent || "").replace(/^NIP\\.?\\s*/i,"");
+      };
+      const saveOfficialDetails = () => {
+        const index = Number(signerSelect.value) || 0;
+        const block = selectedSignBlock();
+        const role = officialRole.value.trim();
+        const name = officialName.value.trim();
+        const id = officialId.value.trim();
+        if (!role || !name) { alert("Jabatan dan nama pejabat wajib diisi."); return; }
+        renderRole(block.querySelector(".sign-role"),role);
+        block.querySelector(".sign-name").textContent = name;
+        let idNode = block.querySelector(".sign-id");
+        if (id) {
+          if (!idNode) {
+            idNode = document.createElement("div");
+            idNode.className = "sign-id";
+            block.appendChild(idNode);
+          }
+          idNode.textContent = /^NIP\\.?\\s*/i.test(id) ? id : "NIP. " + id;
+        } else if (idNode) idNode.remove();
+        officialDetails[index] = {role,name,id};
+        try { localStorage.setItem(officialStorageKey,JSON.stringify(officialDetails)); }
+        catch (error) { alert("Identitas pejabat diterapkan, tetapi tidak dapat disimpan pada browser ini."); }
+        const option = signerSelect.querySelector('option[value="' + index + '"]');
+        if (option) option.textContent = roleLines(role).join(" / ").slice(0,36) || ("Pejabat " + (index + 1));
+        alert("Identitas pejabat berhasil diterapkan dan disimpan pada perangkat ini.");
+      };
       const ensureFourthSigner = () => {
         if (signatureGrid.querySelector('[data-signature-space="3"]')) return;
         const template = signatureGrid.querySelector('[data-signature-space="2"]').closest(".sign-block");
@@ -342,7 +399,7 @@
       };
       signerSelect.addEventListener("change", syncSignatureControls);
       signatureCount.addEventListener("change", () => applySignatureCount(signatureCount.value));
-      applySignatureCount(signatureCount.value);
+      applySignatureCount(signatureCount.value);\n      document.getElementById("saveOfficialDetails").addEventListener("click", saveOfficialDetails);
       document.getElementById("uploadSignature").addEventListener("click", () => signaturePicker.click());
       document.getElementById("uploadStamp").addEventListener("click", () => stampPicker.click());
       signaturePicker.addEventListener("change", async () => {
