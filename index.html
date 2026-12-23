@@ -12,12 +12,12 @@
     button,select,input{font:inherit}
     button{cursor:pointer}
     .app{height:100vh;display:grid;grid-template-rows:56px minmax(0,1fr) 54px}
-    .topbar{display:flex;align-items:center;gap:24px;padding:0 22px;background:linear-gradient(110deg,#123d76,#0d2c55);color:#fff;box-shadow:0 2px 8px #152b4b35;z-index:3}
+    .topbar{display:flex;align-items:center;gap:clamp(18px,8.1vw,124px);padding:0 22px;background:linear-gradient(110deg,#123d76,#0d2c55);color:#fff;box-shadow:0 2px 8px #152b4b35;z-index:3}
     .brand{display:flex;align-items:center;gap:10px;min-width:300px;font-size:20px;font-weight:700;white-space:nowrap}
     .brand-mark{width:28px;height:32px;border-radius:5px;background:#fff;color:#1760c4;display:grid;place-items:center;font-size:20px}
     .main-nav{display:flex;align-items:center;gap:8px;height:100%}
     .nav-btn{height:42px;padding:0 18px;border:0;border-radius:7px;background:transparent;color:#eaf2ff;font-weight:600;white-space:nowrap}
-    .nav-btn.active{background:#1261d8;box-shadow:0 2px 5px #001c4d55}
+    .nav-btn.active{background:#1261d8;box-shadow:0 2px 5px #001c4d55}\n    .nav-btn:focus-visible,.tool:focus-visible,.component:focus-visible,.bottom-btn:focus-visible{outline:2px solid #69a7ff;outline-offset:2px}
     .top-actions{margin-left:auto;display:flex;gap:22px;font-size:22px;align-items:center}
     .workspace{min-height:0;display:grid;grid-template-columns:250px minmax(420px,1fr) 300px}
     .left{background:#f3f6fc;border-right:1px solid #d7deea;overflow:auto;padding:16px 16px 22px}
@@ -86,7 +86,7 @@
     .bottom-btn{height:36px;padding:0 13px;border:1px solid #d7dee8;border-radius:6px;background:#fff;font-weight:600}
     .bottom-btn.primary{background:#1260d5;color:#fff;border-color:#1260d5}
     .bottom-btn.pdf{background:#e91d36;color:#fff;border-color:#e91d36}
-    @media(max-width:1050px){.workspace{grid-template-columns:210px minmax(380px,1fr)}.right{display:none}.brand{min-width:220px}.topbar{gap:12px}.nav-btn{padding:0 10px}}
+    @media(max-width:1200px){.workspace{grid-template-columns:230px minmax(380px,1fr) 280px}.brand{min-width:250px}.topbar{gap:18px}.nav-btn{padding:0 11px}}\n    @media(max-width:900px){.workspace{grid-template-columns:210px minmax(380px,1fr)}.right{display:none}.brand{min-width:220px}.topbar{gap:12px}}
     @media(max-width:680px){body{overflow:auto}.app{min-height:100vh;height:auto;grid-template-rows:auto minmax(700px,1fr) auto}.topbar{min-height:56px;overflow-x:auto}.brand{min-width:auto;font-size:16px}.main-nav{display:none}.workspace{grid-template-columns:1fr}.left{display:none}.editor{min-height:700px}.paper{transform-origin:top center;min-width:680px}.page-stage{justify-content:flex-start}.bottom{min-height:54px;overflow-x:auto}}
   </style>
 </head>
