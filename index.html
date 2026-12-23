@@ -1390,26 +1390,49 @@ html.force-mobile .editor>.page-stage>.paper{
       const printLetterOnly = () => {
         const sourcePaper = document.querySelector(".paper");
         if (!sourcePaper) { alert("Lembar surat tidak ditemukan."); return; }
+
+        const selectedSize = document.getElementById("paperSize")?.value || "a4";
+        const selectedOrientation = document.getElementById("orientation")?.value || "portrait";
+        const dimensions = { a4:[210,297], f4:[215,330], letter:[216,279] };
+        let [width,height] = dimensions[selectedSize] || dimensions.a4;
+        if (selectedOrientation === "landscape") [width,height] = [height,width];
+
         const paper = sourcePaper.cloneNode(true);
         paper.removeAttribute("contenteditable");
         paper.removeAttribute("role");
         paper.removeAttribute("aria-multiline");
         paper.removeAttribute("spellcheck");
         paper.querySelectorAll("[contenteditable]").forEach(node => node.removeAttribute("contenteditable"));
-        const width = parseFloat(sourcePaper.style.getPropertyValue("--paper-width")) || 215;
-        const height = parseFloat(sourcePaper.style.getPropertyValue("--paper-height")) || 330;
+
+        const readMm = (value, fallback) => {
+          const parsed = parseFloat(value);
+          return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+        };
+        const pageWidth = readMm(sourcePaper.style.getPropertyValue("--paper-width"), width);
+        const pageHeight = readMm(sourcePaper.style.getPropertyValue("--paper-height"), height);
+        const marginTop = sourcePaper.style.paddingTop || "2.5cm";
+        const marginRight = sourcePaper.style.paddingRight || "2.5cm";
+        const marginBottom = sourcePaper.style.paddingBottom || "2.5cm";
+        const marginLeft = sourcePaper.style.paddingLeft || "3cm";
+
+        const content = document.createElement("div");
+        content.className = "pdf-page-content";
+        while (paper.firstChild) content.appendChild(paper.firstChild);
+        paper.appendChild(content);
+
         const css = Array.from(document.querySelectorAll("style")).map(node => node.textContent).join("\\n");
         const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(node => node.outerHTML).join("\\n");
         const printCSS = `
-          @page { size: ${width}mm ${height}mm; margin: 0; }
-          html, body { margin:0!important; padding:0!important; width:${width}mm!important; min-width:0!important; height:auto!important; overflow:visible!important; background:#fff!important; }
-          body { display:block!important; }
-          .paper { display:block!important; position:relative!important; box-sizing:border-box!important; width:${width}mm!important; min-width:${width}mm!important; max-width:${width}mm!important; min-height:${height}mm!important; height:auto!important; margin:0!important; border:0!important; box-shadow:none!important; transform:none!important; zoom:1!important; overflow:visible!important; color:#000!important; font-family:"Times New Roman",Times,serif!important; font-size:12pt!important; line-height:1.15!important; break-after:auto!important; page-break-after:auto!important; }
+          @page { size: ${pageWidth}mm ${pageHeight}mm; margin: 0 !important; }
+          html, body { display:block!important; width:${pageWidth}mm!important; min-width:0!important; max-width:${pageWidth}mm!important; height:auto!important; min-height:0!important; margin:0!important; padding:0!important; overflow:visible!important; background:#fff!important; }
+          body { position:relative!important; }
+          .paper { display:block!important; position:relative!important; box-sizing:border-box!important; width:${pageWidth}mm!important; min-width:${pageWidth}mm!important; max-width:${pageWidth}mm!important; height:${pageHeight}mm!important; min-height:${pageHeight}mm!important; max-height:${pageHeight}mm!important; margin:0!important; padding:${marginTop} ${marginRight} ${marginBottom} ${marginLeft}!important; border:0!important; box-shadow:none!important; transform:none!important; zoom:1!important; overflow:hidden!important; break-after:auto!important; page-break-after:auto!important; break-before:auto!important; page-break-before:auto!important; color:#000!important; font-family:"Times New Roman",Times,serif!important; font-size:12pt!important; line-height:1.15!important; }
+          .pdf-page-content { position:absolute!important; display:block!important; top:${marginTop}!important; left:${marginLeft}!important; width:calc(100% - ${marginLeft} - ${marginRight})!important; margin:0!important; padding:0!important; transform-origin:top left!important; }
           .letterhead { display:block!important; position:relative!important; width:100%!important; }
           .letterhead .head-copy { display:block!important; width:100%!important; max-width:100%!important; margin:0 auto!important; text-align:center!important; }
           .letterhead .crest { position:absolute!important; left:0!important; top:50%!important; transform:translateY(-50%)!important; }
           .signatures,.sign-block,.stamp-overlay { break-inside:avoid!important; page-break-inside:avoid!important; }
-          img { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+          img { print-color-adjust:exact!important; -webkit-print-color-adjust:exact!important; }
           * { caret-color:transparent!important; }
         `;
         const printWindow = window.open("", "_blank");
@@ -1417,7 +1440,7 @@ html.force-mobile .editor>.page-stage>.paper{
           alert("Browser memblokir jendela ekspor. Izinkan pop-up untuk situs aplikasi, lalu tekan Ekspor PDF kembali.");
           return;
         }
-        const html = "<!doctype html><html lang='id'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" + links + "<style>" + css + "\\n" + printCSS + "</style></head><body>" + paper.outerHTML + "</body></html>";
+        const html = "<!doctype html><html lang='id'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Ekspor Surat</title>" + links + "<style>" + css + "\\n" + printCSS + "</style></head><body>" + paper.outerHTML + "</body></html>";
         try {
           printWindow.document.open();
           printWindow.document.write(html);
@@ -1428,11 +1451,21 @@ html.force-mobile .editor>.page-stage>.paper{
               img.onload = resolve;
               img.onerror = resolve;
             }))).then(() => {
+              const printPaper = printWindow.document.querySelector(".paper");
+              const printContent = printWindow.document.querySelector(".pdf-page-content");
+              if (printPaper && printContent) {
+                const pxPerMm = printPaper.getBoundingClientRect().width / pageWidth;
+                const toPx = value => parseFloat(value) * (value.includes("cm") ? 10 : 1) * pxPerMm;
+                const availableHeight = Math.max(1, pageHeight * pxPerMm - toPx(marginTop) - toPx(marginBottom));
+                const contentHeight = Math.max(printContent.scrollHeight, printContent.getBoundingClientRect().height, 1);
+                const scale = Math.min(1, availableHeight / contentHeight);
+                printContent.style.transform = "scale(" + scale + ")";
+              }
               printWindow.focus();
               setTimeout(() => {
                 try { printWindow.print(); }
-                catch (error) { alert("Dialog cetak tidak dapat dibuka. Gunakan menu Cetak pada jendela surat."); }
-              }, 250);
+                catch (error) { alert("Dialog cetak tidak dapat dibuka. Silakan coba kembali."); }
+              }, 300);
             });
           };
           if (printWindow.document.readyState === "complete") runPrint();
@@ -1442,7 +1475,7 @@ html.force-mobile .editor>.page-stage>.paper{
           alert("Dokumen surat tidak dapat disiapkan untuk ekspor PDF. Silakan coba kembali.");
         }
       };
-      document.getElementById("printDocument").addEventListener("click", printLetterOnly);
+            document.getElementById("printDocument").addEventListener("click", printLetterOnly);
       document.querySelector(".bottom-btn.pdf").addEventListener("click", printLetterOnly);
       document.querySelector(".bottom-btn.primary:not(#applyPageSettings)").addEventListener("click", saveCurrentDocument);
       document.getElementById("helpButton").addEventListener("click", () => alert("Panduan singkat: pilih template di menu Template, ubah isi pada kertas A4, atur pejabat dan stempel di panel Format, lalu Simpan atau Cetak. Ukuran bawaan kertas F4 (21,5 × 33 cm); untuk PDF pilih Simpan sebagai PDF pada dialog cetak."));
