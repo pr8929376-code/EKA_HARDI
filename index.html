@@ -227,6 +227,17 @@
     <button class="template-card" type="button" data-template="pengantar"><strong>Surat Pengantar</strong><span>Pengantar ke instansi tujuan</span></button>
   </div></div></dialog>
   <dialog class="app-dialog" id="documentsDialog" aria-labelledby="documentsDialogTitle"><div class="dialog-head"><h2 id="documentsDialogTitle">Daftar Surat Tersimpan</h2><button class="dialog-close" type="button" data-close-dialog="documentsDialog" aria-label="Tutup">×</button></div><div class="dialog-body"><div id="documentsList" class="document-list"></div></div></dialog>
+  <dialog class="app-dialog" id="settingsDialog" aria-labelledby="settingsDialogTitle"><div class="dialog-head"><h2 id="settingsDialogTitle">Identitas Pemerintah Desa</h2><button class="dialog-close" type="button" data-close-dialog="settingsDialog" aria-label="Tutup">×</button></div><div class="dialog-body"><form id="identityForm" class="signature-tools">
+    <label for="identityKabupaten">Kabupaten</label><input id="identityKabupaten" type="text" value="CONTOH" maxlength="80">
+    <label for="identityKecamatan">Kecamatan</label><input id="identityKecamatan" type="text" value="CONTOH" maxlength="80">
+    <label for="identityDesa">Desa</label><input id="identityDesa" type="text" value="CONTOH" maxlength="80">
+    <label for="identityAddress">Alamat kantor</label><input id="identityAddress" type="text" value="Jl. Desa Contoh No. 01, Kode Pos 12345" maxlength="180">
+    <label for="identityEmail">Email</label><input id="identityEmail" type="email" value="desa@contoh.go.id" maxlength="120">
+    <label for="identityWebsite">Website</label><input id="identityWebsite" type="text" value="www.desa-contoh.go.id" maxlength="120">
+    <label for="identityCode">Kode surat desa</label><input id="identityCode" type="text" value="DS" maxlength="12">
+    <div class="tool-note">Identitas ini digunakan pada kop surat. Data tersimpan di browser/perangkat ini, bukan dikirim ke server.</div>
+    <button class="bottom-btn primary" type="submit">Simpan Identitas Desa</button>
+  </form></div></dialog>
   <script>
     (() => {
       const picker = document.getElementById("crestFile");
@@ -336,6 +347,31 @@
       }));
       const editor = document.querySelector(".paper");
       const initialDocumentHTML = editor.innerHTML;
+      const identityKey = "eka-hardi-identity-v1";
+      const defaultIdentity = {kabupaten:"CONTOH",kecamatan:"CONTOH",desa:"CONTOH",address:"Jl. Desa Contoh No. 01, Kode Pos 12345",email:"desa@contoh.go.id",website:"www.desa-contoh.go.id",code:"DS"};
+      const readIdentity = () => {
+        try { return {...defaultIdentity,...JSON.parse(localStorage.getItem(identityKey) || "{}")}; }
+        catch (error) { return {...defaultIdentity}; }
+      };
+      const identity = readIdentity();
+      const identityFields = {kabupaten:"identityKabupaten",kecamatan:"identityKecamatan",desa:"identityDesa",address:"identityAddress",email:"identityEmail",website:"identityWebsite",code:"identityCode"};
+      Object.entries(identityFields).forEach(([key,id]) => { document.getElementById(id).value = identity[key] || ""; });
+      const renderLetterhead = () => {
+        const copy = editor.querySelector(".head-copy");
+        if (!copy) return;
+        copy.replaceChildren();
+        [ "PEMERINTAH KABUPATEN " + identity.kabupaten.toUpperCase(),
+          "KECAMATAN " + identity.kecamatan.toUpperCase(),
+          "DESA " + identity.desa.toUpperCase()
+        ].forEach((line,index) => { if(index) copy.appendChild(document.createElement("br")); copy.appendChild(document.createTextNode(line)); });
+        const address = document.createElement("div");
+        address.className = "address";
+        address.appendChild(document.createTextNode(identity.address));
+        address.appendChild(document.createElement("br"));
+        address.appendChild(document.createTextNode("Email: " + identity.email + " | Website: " + identity.website));
+        copy.appendChild(address);
+      };
+      renderLetterhead();
       let savedRange = null;
       const rememberSelection = () => {
         const selection = window.getSelection();
@@ -442,6 +478,13 @@
         const data = templateContent[button.dataset.template];
         if (!data) return;
         const dateText = new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric"}).format(new Date());
+        const sequenceKey = "eka-hardi-sequence-" + new Date().getFullYear();
+        let sequence = 1;
+        try { sequence = Number(localStorage.getItem(sequenceKey) || "0") + 1; localStorage.setItem(sequenceKey,String(sequence)); } catch (error) { sequence = 1; }
+        const monthRoman = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][new Date().getMonth()];
+        const numberCell = editor.querySelector(".recipient-grid td:nth-child(3)");
+        const typeCode = {umum:"UM",undangan:"UND",keterangan:"SK",tugas:"ST",pengantar:"SP"}[button.dataset.template] || "UM";
+        if (numberCell) numberCell.textContent = String(sequence).padStart(3,"0") + "/" + typeCode + "/" + (identity.code || "DS").toUpperCase() + "/" + monthRoman + "/" + new Date().getFullYear();
         const dateNode = editor.querySelector(".date");
         if (dateNode) dateNode.textContent = "[Nama Desa], " + dateText;
         const recipient = editor.querySelector(".recipient-grid");
@@ -501,7 +544,7 @@
         if (index === 1) openDialog(templateDialog);
         if (index === 2) { renderDocuments(); openDialog(documentsDialog); }
         if (index === 0) editor.focus();
-        if (index === 3) { pageTab.click(); }
+        if (index === 3) openDialog(document.getElementById("settingsDialog"));
       }));
       document.querySelector(".new-doc").addEventListener("click", () => {
         if (!window.confirm("Mulai surat baru? Perubahan yang belum disimpan akan diganti.")) return;
@@ -517,6 +560,17 @@
         if (target) target.click();
         else openDialog(templateDialog);
       }));
+      document.getElementById("identityForm").addEventListener("submit", event => {
+        event.preventDefault();
+        Object.entries(identityFields).forEach(([key,id]) => { identity[key] = document.getElementById(id).value.trim(); });
+        try { localStorage.setItem(identityKey,JSON.stringify(identity)); }
+        catch (error) { alert("Identitas tidak dapat disimpan pada browser ini."); return; }
+        renderLetterhead();
+        const dateNode = editor.querySelector(".date");
+        if (dateNode && dateNode.textContent.startsWith("[Nama Desa]")) dateNode.textContent = identity.desa + ", " + new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric"}).format(new Date());
+        document.getElementById("settingsDialog").close();
+        alert("Identitas pemerintah desa berhasil disimpan pada perangkat ini.");
+      });
       applyPageSettings.addEventListener("click", () => {
         const dimensions = {
           a4: [210, 297],
