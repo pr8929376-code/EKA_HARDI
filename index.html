@@ -78,6 +78,11 @@
     @media(max-width:520px){.template-grid{grid-template-columns:1fr}}
     .sign-id{font-size:14px}
     .sign-block{position:relative;min-width:0}
+    .signatures[data-count="1"]{grid-template-columns:minmax(180px,1fr);max-width:280px;margin-left:auto;margin-right:auto}
+    .signatures[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px;margin-left:auto;margin-right:auto}
+    .signatures[data-count="4"]{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .signatures[data-count="4"] .sign-role,.signatures[data-count="4"] .sign-name,.signatures[data-count="4"] .sign-id{font-size:12px}
+    .signatures[data-count="4"] .sign-space{height:62px}
     .sign-space img{max-width:100%;max-height:68px;object-fit:contain}
     .stamp-overlay{position:absolute;z-index:2;top:55px;left:50%;width:88px;height:88px;object-fit:contain;opacity:.88;transform:translateX(12px);pointer-events:none}
     .sign-space img{display:block;max-width:100%;max-height:68px;object-fit:contain}
@@ -203,7 +208,8 @@
       <section class="panel"><h3>Titik Rata (Tab Stop)</h3><table class="tab-table"><tr><th>Posisi (cm)</th><th>Jenis</th></tr><tr><td>3,00</td><td>Titik-titik (……)</td></tr><tr><td>8,00</td><td>Titik-titik (……)</td></tr></table></section>
       <section class="panel"><h3>Kop Surat</h3><input id="crestFile" type="file" accept="image/*" hidden><div class="crest-card"><div class="crest-preview" id="crestPreview" aria-label="Pratinjau lambang daerah">♜</div><div class="mini-actions"><button type="button" id="changeCrest">♧ &nbsp;Ganti Gambar</button><button type="button" id="removeCrest">▤ &nbsp;Hapus</button></div></div></section>
       <section class="panel"><h3>Tanda Tangan &amp; Stempel</h3><div class="signature-tools">
-        <label for="signerSelect">Kolom pejabat</label><select id="signerSelect"><option value="0">Camat</option><option value="1">Ketua BPD</option><option value="2">Kepala Desa</option></select>
+        <label for="signatureCount">Jumlah kolom tanda tangan</label><select id="signatureCount"><option value="1">1 pejabat</option><option value="2">2 pejabat</option><option value="3" selected>3 pejabat</option><option value="4">4 pejabat</option></select>
+        <label for="signerSelect">Kolom pejabat yang diatur</label><select id="signerSelect"><option value="0">Camat</option><option value="1">Ketua BPD</option><option value="2">Kepala Desa</option></select>
         <input id="signatureFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" class="upload-btn" id="uploadSignature">✍ Unggah tanda tangan</button>
         <label for="signatureWidth">Lebar tanda tangan (px)</label><input id="signatureWidth" type="number" min="35" max="220" value="145">
         <input id="stampFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" class="upload-btn" id="uploadStamp">◉ Unggah stempel</button>
@@ -280,6 +286,38 @@
         picker.value = "";
       });
       const signerSelect = document.getElementById("signerSelect");
+      const signatureCount = document.getElementById("signatureCount");
+      const signatureGrid = document.querySelector(".signatures");
+      const signerNames = ["Camat","Ketua BPD","Kepala Desa","Pejabat 4"];
+      const ensureFourthSigner = () => {
+        if (signatureGrid.querySelector('[data-signature-space="3"]')) return;
+        const template = signatureGrid.querySelector('[data-signature-space="2"]').closest(".sign-block");
+        const clone = template.cloneNode(true);
+        clone.querySelector('[data-signature-space]').dataset.signatureSpace = "3";
+        clone.querySelector(".sign-role").textContent = "Pejabat 4";
+        clone.querySelector(".sign-space").replaceChildren(document.createTextNode("✍"));
+        clone.querySelector(".sign-name").textContent = "NAMA TERANG";
+        const id = clone.querySelector(".sign-id");
+        if (id) id.remove();
+        clone.querySelectorAll(".stamp-overlay").forEach(image => image.remove());
+        signatureGrid.appendChild(clone);
+      };
+      const applySignatureCount = (count) => {
+        const total = Math.max(1,Math.min(4,Number(count) || 3));
+        if (total === 4) ensureFourthSigner();
+        const blocks = Array.from(signatureGrid.querySelectorAll(".sign-block"));
+        blocks.forEach((block,index) => { block.hidden = index >= total; });
+        signatureGrid.dataset.count = String(total);
+        signerSelect.replaceChildren();
+        blocks.slice(0,total).forEach((block,index) => {
+          const option = document.createElement("option");
+          option.value = String(index);
+          option.textContent = signerNames[index] || ("Pejabat " + (index + 1));
+          signerSelect.appendChild(option);
+        });
+        if (Number(signerSelect.value) >= total) signerSelect.value = "0";
+        syncSignatureControls();
+      };
       const signaturePicker = document.getElementById("signatureFile");
       const stampPicker = document.getElementById("stampFile");
       const signatureWidth = document.getElementById("signatureWidth");
@@ -303,7 +341,8 @@
         }
       };
       signerSelect.addEventListener("change", syncSignatureControls);
-      syncSignatureControls();
+      signatureCount.addEventListener("change", () => applySignatureCount(signatureCount.value));
+      applySignatureCount(signatureCount.value);
       document.getElementById("uploadSignature").addEventListener("click", () => signaturePicker.click());
       document.getElementById("uploadStamp").addEventListener("click", () => stampPicker.click());
       signaturePicker.addEventListener("change", async () => {
