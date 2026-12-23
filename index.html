@@ -41,7 +41,7 @@
     .tool-sep{height:25px;border-left:1px solid #e4e8ef;margin:0 5px}
     .ruler{background:#fff;border-bottom:1px solid #dce1e8;color:#48566a;display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:10px;overflow:hidden}
     .page-stage{overflow:auto;padding:14px 30px 30px;display:flex;justify-content:center;align-items:flex-start}
-    .paper{width:760px;min-width:700px;min-height:1074px;background:#fff;box-shadow:0 2px 12px #1c2e4b20;padding:26px 50px 42px;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.2}
+    .paper{width:760px;min-width:700px;min-height:1074px;background:#fff;box-shadow:0 2px 12px #1c2e4b20;padding:26px 50px 42px;color:#111;font-family:"Times New Roman",Times,serif;font-size:16px;line-height:1.2}
     .letterhead{display:grid;grid-template-columns:120px 1fr;align-items:center;min-height:100px}
     .crest{width:76px;height:88px;margin:auto;display:grid;place-items:center;color:#17623c;font-size:48px;text-shadow:1px 1px #d7b72c}
     .head-copy{text-align:center;font-weight:700;font-size:21px;line-height:1.08}
@@ -387,7 +387,7 @@
 
 /* F4 vector print */
 @page{size:215mm 330mm;margin:0}
-@media print{html,body{width:215mm!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important}.app,.workspace,.editor,.page-stage{display:block!important;width:215mm!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}.paper{display:block!important;box-sizing:border-box!important;width:215mm!important;min-width:215mm!important;max-width:215mm!important;min-height:330mm!important;height:auto!important;margin:0!important;padding:25mm 30mm!important;box-shadow:none!important;border:0!important;zoom:1!important;transform:none!important;overflow:visible!important;font-family:Arial,sans-serif!important;font-size:12pt!important;color:#000!important}.paper .signatures{break-inside:avoid;page-break-inside:avoid}.paper img{max-width:100%;object-fit:contain}}
+@media print{html,body{width:215mm!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important}.app,.workspace,.editor,.page-stage{display:block!important;width:215mm!important;min-width:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}.paper{display:block!important;box-sizing:border-box!important;width:var(--paper-width,215mm)!important;min-width:var(--paper-width,215mm)!important;max-width:var(--paper-width,215mm)!important;min-height:var(--paper-height,330mm)!important;height:auto!important;margin:0!important;padding:var(--paper-padding-top,25mm) var(--paper-padding-right,30mm) var(--paper-padding-bottom,25mm) var(--paper-padding-left,30mm)!important;box-shadow:none!important;border:0!important;zoom:1!important;transform:none!important;overflow:visible!important;font-family:"Times New Roman",Times,serif!important;font-size:12pt!important;color:#000!important}.paper .signatures{break-inside:avoid;page-break-inside:avoid}.paper img{max-width:100%;object-fit:contain}}
 
 /* Kop surat: pusatkan teks terhadap lebar kertas, bukan kolom di samping logo */
 .letterhead{display:block!important;position:relative!important;width:100%!important;min-height:100px!important;box-sizing:border-box!important}
@@ -633,7 +633,7 @@ html.force-mobile .editor>.page-stage>.paper{
     <section class="editor" aria-label="Area kerja dokumen">
       <div class="toolbar">
         <button class="tool" type="button" data-command="undo" title="Urungkan (Ctrl+Z)" aria-label="Urungkan">↶</button><button class="tool" type="button" data-command="redo" title="Ulangi (Ctrl+Y)" aria-label="Ulangi">↷</button><span class="tool-sep"></span>
-        <button class="tool"><select id="fontFamily" aria-label="Jenis huruf"><option selected>Arial</option><option>Bookman Old Style</option><option>Times New Roman</option><option>Calibri</option></select></button>
+        <button class="tool"><select id="fontFamily" aria-label="Jenis huruf"><option>Arial</option><option>Bookman Old Style</option><option selected>Times New Roman</option><option>Calibri</option></select></button>
         <button class="tool"><select id="fontSize" aria-label="Ukuran huruf"><option>12</option><option>11</option><option>14</option><option>16</option></select></button>
         <button class="tool" type="button" data-command="bold" title="Tebal"><b>B</b></button><button class="tool" type="button" data-command="italic" title="Miring"><i>I</i></button><button class="tool" type="button" data-command="underline" title="Garis bawah"><u>U</u></button><button class="tool" type="button" data-command="strikeThrough" title="Coret">S̶</button>
         <button class="tool" type="button" data-command="foreColor" data-value="#c62828" title="Warna teks merah">A̲</button><button class="tool" type="button" data-command="hiliteColor" data-value="#fff176" title="Sorot teks kuning">🖍</button><button class="tool" type="button" data-command="removeFormat" title="Hapus format">⌫</button><span class="tool-sep"></span>
@@ -1276,6 +1276,12 @@ html.force-mobile .editor>.page-stage>.paper{
         let [width,height] = dimensions[paperSize.value] || dimensions.f4;
         if (orientation.value === "landscape") [width,height] = [height,width];
         paper.style.width = width + "mm"; paper.style.minWidth = width + "mm"; paper.style.minHeight = height + "mm";
+        paper.style.setProperty("--paper-width",width+"mm");
+        paper.style.setProperty("--paper-height",height+"mm");
+        paper.style.setProperty("--paper-padding-top",document.getElementById("marginTop").value+"cm");
+        paper.style.setProperty("--paper-padding-right",document.getElementById("marginRight").value+"cm");
+        paper.style.setProperty("--paper-padding-bottom",document.getElementById("marginBottom").value+"cm");
+        paper.style.setProperty("--paper-padding-left",document.getElementById("marginLeft").value+"cm");
         paper.style.paddingTop = document.getElementById("marginTop").value + "cm";
         paper.style.paddingRight = document.getElementById("marginRight").value + "cm";
         paper.style.paddingBottom = document.getElementById("marginBottom").value + "cm";
