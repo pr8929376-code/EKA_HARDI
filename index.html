@@ -60,6 +60,22 @@
     .sign-role{min-height:38px}
     .sign-space{height:70px;display:grid;place-items:center;font-family:Arial,sans-serif;color:#1b2440;font-size:32px}
     .sign-name{font-weight:700;text-decoration:underline}
+    .app-dialog{width:min(620px,calc(100vw - 28px));max-height:82vh;border:0;border-radius:12px;padding:0;box-shadow:0 18px 60px #10213b55;color:#172033}
+    .app-dialog::backdrop{background:#0b1729a8}
+    .dialog-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #e1e6ee}
+    .dialog-head h2{font-size:17px;margin:0}
+    .dialog-close{width:32px;height:32px;border:0;border-radius:6px;background:#eef2f7;font-size:20px}
+    .dialog-body{padding:16px 18px;overflow:auto;max-height:65vh}
+    .template-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .template-card,.document-row{border:1px solid #dce3ed;border-radius:8px;background:#fff;padding:13px;text-align:left;color:#172033}
+    .template-card strong,.document-row strong{display:block;margin-bottom:5px}
+    .template-card span,.document-row span{font-size:12px;color:#657187}
+    .document-list{display:grid;gap:8px}
+    .document-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .document-actions{display:flex;gap:6px}
+    .document-actions button{border:1px solid #dce3ed;border-radius:5px;background:#f7f9fc;padding:6px 9px;font-size:12px}
+    .empty-state{padding:25px 12px;text-align:center;color:#697589}
+    @media(max-width:520px){.template-grid{grid-template-columns:1fr}}
     .sign-id{font-size:14px}
     .sign-block{position:relative;min-width:0}
     .sign-space img{max-width:100%;max-height:68px;object-fit:contain}
@@ -203,6 +219,14 @@
     <button class="bottom-btn primary">▣ &nbsp;Simpan</button><button class="bottom-btn pdf">▣ &nbsp;Ekspor PDF</button><button class="bottom-btn" type="button" id="printDocument">▣ &nbsp;Cetak</button>
   </footer>
 </div>
+  <dialog class="app-dialog" id="templateDialog" aria-labelledby="templateDialogTitle"><div class="dialog-head"><h2 id="templateDialogTitle">Pilih Template Surat</h2><button class="dialog-close" type="button" data-close-dialog="templateDialog" aria-label="Tutup">×</button></div><div class="dialog-body"><div class="template-grid">
+    <button class="template-card" type="button" data-template="umum"><strong>Surat Umum</strong><span>Surat resmi umum desa</span></button>
+    <button class="template-card" type="button" data-template="undangan"><strong>Surat Undangan</strong><span>Undangan rapat atau kegiatan</span></button>
+    <button class="template-card" type="button" data-template="keterangan"><strong>Surat Keterangan</strong><span>Keterangan administrasi warga</span></button>
+    <button class="template-card" type="button" data-template="tugas"><strong>Surat Tugas</strong><span>Penugasan perangkat atau staf</span></button>
+    <button class="template-card" type="button" data-template="pengantar"><strong>Surat Pengantar</strong><span>Pengantar ke instansi tujuan</span></button>
+  </div></div></dialog>
+  <dialog class="app-dialog" id="documentsDialog" aria-labelledby="documentsDialogTitle"><div class="dialog-head"><h2 id="documentsDialogTitle">Daftar Surat Tersimpan</h2><button class="dialog-close" type="button" data-close-dialog="documentsDialog" aria-label="Tutup">×</button></div><div class="dialog-body"><div id="documentsList" class="document-list"></div></div></dialog>
   <script>
     (() => {
       const picker = document.getElementById("crestFile");
@@ -370,7 +394,24 @@
       };
       document.getElementById("indentLeft").addEventListener("change", applyIndent);
       document.getElementById("indentRight").addEventListener("change", applyIndent);
-      document.getElementById("saveDraft").addEventListener("click", () => {
+      const archiveKey = "eka-hardi-documents-v1";
+      const readArchive = () => {
+        try { const value = JSON.parse(localStorage.getItem(archiveKey) || "[]"); return Array.isArray(value) ? value : []; }
+        catch (error) { return []; }
+      };
+      const saveCurrentDocument = () => {
+        const title = window.prompt("Masukkan nama surat:", "Surat Desa");
+        if (!title || !title.trim()) return;
+        try {
+          const records = readArchive();
+          records.unshift({id: Date.now().toString(36) + Math.random().toString(36).slice(2,7),title:title.trim(),updatedAt:new Date().toISOString(),html:editor.innerHTML});
+          localStorage.setItem(archiveKey, JSON.stringify(records.slice(0,100)));
+          localStorage.setItem("eka-hardi-draft", editor.innerHTML);
+          alert("Surat tersimpan pada daftar surat di perangkat ini.");
+        } catch (error) { alert("Penyimpanan tidak tersedia atau ruang penyimpanan perangkat penuh."); }
+      };
+      document.getElementById("saveDraft").addEventListener("click", saveCurrentDocument);
+      document.getElementById("restoreDraft").addEventListener("click", () => {
         try {
           localStorage.setItem("eka-hardi-draft", editor.innerHTML);
           alert("Draf surat disimpan pada perangkat ini.");
@@ -392,12 +433,89 @@
         alert("Pada dialog cetak, pilih tujuan printer 'Simpan sebagai PDF' untuk menyimpan surat sebagai PDF.");
         window.print();
       });
-      document.querySelector(".bottom-btn.primary:not(#applyPageSettings)").addEventListener("click", () => {
-        try {
-          localStorage.setItem("eka-hardi-draft", editor.innerHTML);
-          alert("Surat berhasil disimpan sebagai draf pada perangkat ini.");
-        } catch (error) { alert("Penyimpanan lokal tidak tersedia pada browser ini."); }
-      });
+      document.querySelector(".bottom-btn.primary:not(#applyPageSettings)").addEventListener("click", saveCurrentDocument);
+      const templateDialog = document.getElementById("templateDialog");
+      const documentsDialog = document.getElementById("documentsDialog");
+      const templateContent = {
+        umum: {subject:"Pemberitahuan",body:"Dengan hormat,\\n\\nBersama ini kami sampaikan kepada Bapak/Ibu bahwa [isi pemberitahuan].\\n\\nDemikian disampaikan untuk menjadi maklum. Atas perhatian dan kerja samanya, kami ucapkan terima kasih."},
+        undangan: {subject:"Undangan",body:"Dengan hormat,\\n\\nSehubungan dengan [nama kegiatan], kami mengundang Bapak/Ibu untuk hadir pada:\\n\\nHari/Tanggal : [hari, tanggal]\\nWaktu : [waktu]\\nTempat : [tempat]\\nAcara : [agenda]\\n\\nDemikian undangan ini kami sampaikan. Atas kehadiran Bapak/Ibu, kami ucapkan terima kasih."},
+        keterangan: {subject:"Surat Keterangan",body:"Yang bertanda tangan di bawah ini, Kepala Desa [nama desa], Kecamatan [kecamatan], Kabupaten [kabupaten], menerangkan bahwa:\\n\\nNama : [nama lengkap]\\nTempat/Tanggal Lahir : [tempat, tanggal lahir]\\nNIK : [NIK]\\nAlamat : [alamat lengkap]\\n\\nBenar yang bersangkutan adalah warga Desa [nama desa]. Surat keterangan ini dibuat untuk keperluan [tujuan].\\n\\nDemikian surat keterangan ini dibuat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya."},
+        tugas: {subject:"Surat Tugas",body:"Dasar : [dasar penugasan]\\n\\nDengan ini menugaskan kepada:\\n\\nNama : [nama petugas]\\nJabatan : [jabatan]\\n\\nUntuk : [uraian tugas]\\nTempat : [lokasi]\\nWaktu : [tanggal dan waktu]\\n\\nDemikian surat tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab."},
+        pengantar: {subject:"Surat Pengantar",body:"Kepada Yth. [nama instansi/pejabat tujuan]\\nDi [tempat]\\n\\nDengan hormat,\\n\\nYang bertanda tangan di bawah ini menerangkan dan mengantar warga kami:\\n\\nNama : [nama lengkap]\\nNIK : [NIK]\\nAlamat : [alamat]\\nKeperluan : [keperluan]\\n\\nDemikian surat pengantar ini diberikan agar dapat dipergunakan sebagaimana mestinya."}
+      };
+      const openDialog = dialog => { if (typeof dialog.showModal === "function") dialog.showModal(); };
+      document.querySelectorAll("[data-close-dialog]").forEach(button => button.addEventListener("click", () => document.getElementById(button.dataset.closeDialog).close()));
+      document.querySelectorAll("[data-template]").forEach(button => button.addEventListener("click", () => {
+        const data = templateContent[button.dataset.template];
+        if (!data) return;
+        const dateText = new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric"}).format(new Date());
+        const dateNode = editor.querySelector(".date");
+        if (dateNode) dateNode.textContent = "[Nama Desa], " + dateText;
+        const recipient = editor.querySelector(".recipient-grid");
+        if (recipient) recipient.innerHTML = '<table><tr><td>Nomor</td><td>:</td><td>[nomor surat]</td></tr><tr><td>Sifat</td><td>:</td><td>Biasa</td></tr><tr><td>Lampiran</td><td>:</td><td>-</td></tr><tr><td>Perihal</td><td>:</td><td>' + data.subject + '</td></tr></table><div class="to">Kepada Yth.<br><br>[Nama penerima]<br>di –<br>&nbsp;&nbsp;&nbsp;&nbsp;Tempat</div>';
+        const body = editor.querySelector(".body-copy");
+        if (body) {
+          body.replaceChildren();
+          data.body.split("\\n").forEach(line => {
+            const p = document.createElement("p");
+            p.style.textIndent = line ? "0" : "0";
+            p.textContent = line || "\u00a0";
+            body.appendChild(p);
+          });
+        }
+        templateDialog.close();
+        editor.focus();
+      }));
+      const renderDocuments = () => {
+        const list = document.getElementById("documentsList");
+        list.replaceChildren();
+        const records = readArchive();
+        if (!records.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "Belum ada surat tersimpan di perangkat ini. Gunakan tombol Simpan untuk menambahkan surat.";
+          list.appendChild(empty);
+          return;
+        }
+        records.forEach(record => {
+          const row = document.createElement("div");
+          row.className = "document-row";
+          const info = document.createElement("div");
+          const title = document.createElement("strong");
+          title.textContent = record.title || "Surat tanpa judul";
+          const date = document.createElement("span");
+          date.textContent = record.updatedAt ? new Date(record.updatedAt).toLocaleString("id-ID") : "";
+          info.append(title,date);
+          const actions = document.createElement("div");
+          actions.className = "document-actions";
+          const load = document.createElement("button");
+          load.type = "button"; load.textContent = "Buka";
+          load.addEventListener("click", () => { editor.innerHTML = record.html || ""; localStorage.setItem("eka-hardi-draft",editor.innerHTML); documentsDialog.close(); });
+          const remove = document.createElement("button");
+          remove.type = "button"; remove.textContent = "Hapus";
+          remove.addEventListener("click", () => {
+            if (!window.confirm("Hapus surat '" + (record.title || "tanpa judul") + "' dari perangkat ini?")) return;
+            localStorage.setItem(archiveKey,JSON.stringify(readArchive().filter(item => item.id !== record.id)));
+            renderDocuments();
+          });
+          actions.append(load,remove);
+          row.append(info,actions);
+          list.appendChild(row);
+        });
+      };
+      document.querySelectorAll(".nav-btn").forEach((button,index) => button.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(item => item.classList.toggle("active",item === button));
+        if (index === 1) openDialog(templateDialog);
+        if (index === 2) { renderDocuments(); openDialog(documentsDialog); }
+        if (index === 0) editor.focus();
+        if (index === 3) { pageTab.click(); }
+      }));
+      document.querySelectorAll(".quick").forEach((button,index) => button.addEventListener("click", () => {
+        const keys = ["umum","undangan","keterangan","tugas"];
+        const target = document.querySelector('[data-template="' + keys[index] + '"]');
+        if (target) target.click();
+        else openDialog(templateDialog);
+      }));
       applyPageSettings.addEventListener("click", () => {
         const dimensions = {
           a4: [210, 297],
