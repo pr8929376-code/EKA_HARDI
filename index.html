@@ -1400,10 +1400,6 @@ html.force-mobile .editor>.page-stage>.paper{
         const height = parseFloat(sourcePaper.style.getPropertyValue("--paper-height")) || 330;
         const css = Array.from(document.querySelectorAll("style")).map(node => node.textContent).join("\\n");
         const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(node => node.outerHTML).join("\\n");
-        const frame = document.createElement("iframe");
-        frame.setAttribute("aria-hidden", "true");
-        frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
-        document.body.appendChild(frame);
         const printCSS = `
           @page { size: ${width}mm ${height}mm; margin: 0; }
           html, body { margin:0!important; padding:0!important; width:${width}mm!important; min-width:0!important; height:auto!important; overflow:visible!important; background:#fff!important; }
@@ -1416,19 +1412,35 @@ html.force-mobile .editor>.page-stage>.paper{
           img { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
           * { caret-color:transparent!important; }
         `;
-        frame.onload = () => {
-          try {
-            frame.contentWindow.focus();
-            frame.contentWindow.print();
-            const cleanup = () => { if (frame.parentNode) frame.parentNode.removeChild(frame); };
-            frame.contentWindow.addEventListener("afterprint", cleanup, { once:true });
-            setTimeout(cleanup, 120000);
-          } catch (error) {
-            if (frame.parentNode) frame.parentNode.removeChild(frame);
-            alert("Jendela ekspor PDF tidak dapat dibuka. Izinkan dialog cetak pada browser, lalu coba kembali.");
-          }
-        };
-        frame.srcdoc = "<!doctype html><html lang='id'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" + links + "<style>" + css + "\\n" + printCSS + "</style></head><body>" + paper.outerHTML + "</body></html>";
+        const printWindow = window.open("", "_blank");
+        if (!printWindow) {
+          alert("Browser memblokir jendela ekspor. Izinkan pop-up untuk situs aplikasi, lalu tekan Ekspor PDF kembali.");
+          return;
+        }
+        const html = "<!doctype html><html lang='id'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" + links + "<style>" + css + "\\n" + printCSS + "</style></head><body>" + paper.outerHTML + "</body></html>";
+        try {
+          printWindow.document.open();
+          printWindow.document.write(html);
+          printWindow.document.close();
+          const runPrint = () => {
+            const images = Array.from(printWindow.document.images);
+            Promise.all(images.map(img => img.complete ? Promise.resolve() : new Promise(resolve => {
+              img.onload = resolve;
+              img.onerror = resolve;
+            }))).then(() => {
+              printWindow.focus();
+              setTimeout(() => {
+                try { printWindow.print(); }
+                catch (error) { alert("Dialog cetak tidak dapat dibuka. Gunakan menu Cetak pada jendela surat."); }
+              }, 250);
+            });
+          };
+          if (printWindow.document.readyState === "complete") runPrint();
+          else printWindow.addEventListener("load", runPrint, { once:true });
+        } catch (error) {
+          printWindow.close();
+          alert("Dokumen surat tidak dapat disiapkan untuk ekspor PDF. Silakan coba kembali.");
+        }
       };
       document.getElementById("printDocument").addEventListener("click", printLetterOnly);
       document.querySelector(".bottom-btn.pdf").addEventListener("click", printLetterOnly);
