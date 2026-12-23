@@ -568,6 +568,29 @@ html.force-mobile .page-stage>.paper{
   margin:0 auto!important;
   box-sizing:border-box!important;
 }
+
+/* FIX FINAL: paksa tinggi lembar pratinjau F4 potret; aturan cetak tetap memakai mm */
+html.force-mobile .editor>.page-stage{display:flex!important;align-items:flex-start!important;justify-content:center!important;overflow-x:hidden!important;overflow-y:visible!important}
+html.force-mobile .editor>.page-stage>.paper{
+  display:block!important;
+  flex:0 0 100%!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:calc((100vw - 14px) * 1.5348837)!important;
+  min-height:calc((100vw - 14px) * 1.5348837)!important;
+  max-height:none!important;
+  aspect-ratio:215 / 330!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+}
+@media print{
+  html.force-mobile .editor>.page-stage>.paper{
+    width:215mm!important;min-width:215mm!important;max-width:215mm!important;
+    height:330mm!important;min-height:330mm!important;
+    padding:25mm 30mm!important;overflow:visible!important;
+  }
+}
 </style>
 </head>
 <body>
