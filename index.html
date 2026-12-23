@@ -1452,7 +1452,12 @@ html.force-mobile .editor>.page-stage>.paper{
           .map(node => node.outerHTML).join("\\n");
 
         const exportCSS = `
+          /* Lock the physical PDF sheet to the selected paper size (F4 = 215 × 330 mm). */
           @page { size: ${pageWidth}mm ${pageHeight}mm; margin:0; }
+          @media print {
+            @page { size: ${pageWidth}mm ${pageHeight}mm; margin:0; }
+            html, body { width:${pageWidth}mm!important; height:${pageHeight}mm!important; }
+          }
           html { width:${pageWidth}mm!important; height:${pageHeight}mm!important; margin:0!important; padding:0!important; overflow:hidden!important; }
           html, body { display:block!important; box-sizing:border-box!important; min-width:0!important; max-width:none!important; height:${pageHeight}mm!important; min-height:${pageHeight}mm!important; max-height:${pageHeight}mm!important; margin:0!important; padding:0!important; overflow:hidden!important; background:#fff!important; }
           body { width:${pageWidth}mm!important; height:${pageHeight}mm!important; min-height:${pageHeight}mm!important; max-height:${pageHeight}mm!important; overflow:hidden!important; -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
@@ -1482,7 +1487,7 @@ html.force-mobile .editor>.page-stage>.paper{
           return;
         }
 
-        const html = "<!doctype html><html lang='id'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Surat Resmi</title>" + links + "<style>" + css + "\\n" + exportCSS + "</style></head><body>" + paper.outerHTML + "</body></html>";
+        const html = "<!doctype html><html lang='id'><head><meta charset='utf-8'><meta name='viewport' content='width=1024,initial-scale=1'><meta name='color-scheme' content='light'><title>Surat Resmi</title>" + links + "<style>" + css + "\\n" + exportCSS + "</style></head><body>" + paper.outerHTML + "</body></html>";
         try {
           printWindow.document.open();
           printWindow.document.write(html);
@@ -1493,7 +1498,7 @@ html.force-mobile .editor>.page-stage>.paper{
             Promise.all(images.map(img => img.complete ? Promise.resolve() : new Promise(resolve => {
               img.onload = resolve;
               img.onerror = resolve;
-            }))).then(() => {
+            }))).then(() => Promise.resolve(printWindow.document.fonts?.ready).catch(() => undefined)).then(() => {
               const printPaper = printWindow.document.querySelector(".paper");
               const printContent = printWindow.document.querySelector(".pdf-letter-content");
               if (!printPaper || !printContent) {
@@ -1508,6 +1513,10 @@ html.force-mobile .editor>.page-stage>.paper{
               const naturalHeight = Math.max(printContent.scrollHeight,printContent.getBoundingClientRect().height,1);
               const scale = Math.min(availableWidth/naturalWidth,availableHeight/naturalHeight,1);
               printContent.style.transform = "scale(" + scale + ")";
+              // Re-assert the requested page dimensions immediately before invoking print.
+              const pageRule = printWindow.document.createElement("style");
+              pageRule.textContent = "@page { size: " + pageWidth + "mm " + pageHeight + "mm; margin: 0; } @media print { @page { size: " + pageWidth + "mm " + pageHeight + "mm; margin: 0; } }";
+              printWindow.document.head.appendChild(pageRule);
               printWindow.focus();
               setTimeout(() => {
                 try { printWindow.print(); }
