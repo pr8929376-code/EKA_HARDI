@@ -143,7 +143,7 @@
       <div class="page-stage">
         <article class="paper" contenteditable="true" spellcheck="false" aria-label="Lembar surat yang dapat diedit">
           <div class="letterhead">
-            <div class="crest">♜</div>
+            <div class="crest" id="letterheadCrest" aria-label="Lambang daerah">♜</div>
             <div class="head-copy">PEMERINTAH KABUPATEN CONTOH<br>KECAMATAN CONTOH<br>DESA CONTOH
               <div class="address">Jl. Desa Contoh No. 01, Kode Pos 12345<br>Email: desa@contoh.go.id | Website: www.desa-contoh.go.id</div>
             </div>
@@ -174,7 +174,7 @@
       <section class="panel"><h3>Spasi</h3><div class="setting-row"><span>Jarak Baris</span><select><option>1,15</option><option>1,0</option><option>1,5</option><option>2,0</option></select></div><div class="setting-row"><span>Jarak Paragraf</span><span></span></div><div class="setting-row"><span>Sebelum</span><input value="0 pt"><span>Sesudah</span><input value="6 pt"></div></section>
       <section class="panel"><h3>Indentasi</h3><div class="setting-row"><span>Kiri</span><input value="0,00 cm"></div><div class="setting-row"><span>Kanan</span><input value="0,00 cm"></div></section>
       <section class="panel"><h3>Titik Rata (Tab Stop)</h3><table class="tab-table"><tr><th>Posisi (cm)</th><th>Jenis</th></tr><tr><td>3,00</td><td>Titik-titik (……)</td></tr><tr><td>8,00</td><td>Titik-titik (……)</td></tr></table></section>
-      <section class="panel"><h3>Kop Surat</h3><div class="crest-card"><div class="crest-preview">♜</div><div class="mini-actions"><button>♧ &nbsp;Ganti Gambar</button><button>▧ &nbsp;Atur Ukuran</button><button>▤ &nbsp;Hapus</button></div></div></section>
+      <section class="panel"><h3>Kop Surat</h3><input id="crestFile" type="file" accept="image/*" hidden><div class="crest-card"><div class="crest-preview" id="crestPreview" aria-label="Pratinjau lambang daerah">♜</div><div class="mini-actions"><button type="button" id="changeCrest">♧ &nbsp;Ganti Gambar</button><button>▧ &nbsp;Atur Ukuran</button><button>▤ &nbsp;Hapus</button></div></div></section>
     </aside>
   </main>
   <footer class="bottom">
@@ -185,5 +185,29 @@
     <button class="bottom-btn primary">▣ &nbsp;Simpan</button><button class="bottom-btn pdf">▣ &nbsp;Ekspor PDF</button><button class="bottom-btn">▣ &nbsp;Cetak</button>
   </footer>
 </div>
+  <script>
+    (() => {
+      const picker = document.getElementById("crestFile");
+      const trigger = document.getElementById("changeCrest");
+      const preview = document.getElementById("crestPreview");
+      const documentCrest = document.getElementById("letterheadCrest");
+      if (!picker || !trigger || !preview || !documentCrest) return;
+      trigger.addEventListener("click", () => picker.click());
+      picker.addEventListener("change", () => {
+        const file = picker.files && picker.files[0];
+        if (!file || !file.type.startsWith("image/")) return;
+        const imageUrl = URL.createObjectURL(file);
+        [preview, documentCrest].forEach((target) => {
+          const image = document.createElement("img");
+          image.src = imageUrl;
+          image.alt = "Lambang daerah";
+          image.style.width = "100%";
+          image.style.height = "100%";
+          image.style.objectFit = "contain";
+          target.replaceChildren(image);
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
