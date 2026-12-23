@@ -335,6 +335,7 @@
         });
       }));
       const editor = document.querySelector(".paper");
+      const initialDocumentHTML = editor.innerHTML;
       let savedRange = null;
       const rememberSelection = () => {
         const selection = window.getSelection();
@@ -413,14 +414,6 @@
       document.getElementById("saveDraft").addEventListener("click", saveCurrentDocument);
       document.getElementById("restoreDraft").addEventListener("click", () => {
         try {
-          localStorage.setItem("eka-hardi-draft", editor.innerHTML);
-          alert("Draf surat disimpan pada perangkat ini.");
-        } catch (error) {
-          alert("Penyimpanan lokal tidak tersedia pada browser ini.");
-        }
-      });
-      document.getElementById("restoreDraft").addEventListener("click", () => {
-        try {
           const draft = localStorage.getItem("eka-hardi-draft");
           if (draft) editor.innerHTML = draft;
           else alert("Belum ada draf tersimpan pada perangkat ini.");
@@ -463,7 +456,7 @@
             body.appendChild(p);
           });
         }
-        templateDialog.close();
+        if (templateDialog.open) templateDialog.close();
         editor.focus();
       }));
       const renderDocuments = () => {
@@ -510,6 +503,14 @@
         if (index === 0) editor.focus();
         if (index === 3) { pageTab.click(); }
       }));
+      document.querySelector(".new-doc").addEventListener("click", () => {
+        if (!window.confirm("Mulai surat baru? Perubahan yang belum disimpan akan diganti.")) return;
+        editor.innerHTML = initialDocumentHTML;
+        editor.querySelector(".date").textContent = "[Nama Desa], " + new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric"}).format(new Date());
+        try { localStorage.setItem("eka-hardi-draft", editor.innerHTML); }
+        catch (error) { /* Dokumen baru tetap dapat diedit meskipun penyimpanan lokal tidak tersedia. */ }
+        editor.focus();
+      });
       document.querySelectorAll(".quick").forEach((button,index) => button.addEventListener("click", () => {
         const keys = ["umum","undangan","keterangan","tugas"];
         const target = document.querySelector('[data-template="' + keys[index] + '"]');
