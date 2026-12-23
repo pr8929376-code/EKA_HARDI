@@ -408,6 +408,29 @@
   .page-stage>.paper{display:block!important;flex:0 0 calc(100vw - 16px)!important;width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;min-width:calc(100vw - 16px)!important;box-sizing:border-box!important;margin:0 auto!important}
 }
 
+
+/* FIX MOBILE: margin cetak F4 (cm) jangan diterapkan sebagai padding editor layar kecil */
+@media screen and (max-width:760px){
+  .page-stage>.paper{
+    padding:18px 14px 24px!important;
+    width:calc(100vw - 16px)!important;
+    min-width:calc(100vw - 16px)!important;
+    max-width:calc(100vw - 16px)!important;
+    box-sizing:border-box!important;
+  }
+  .paper>.letterhead,.paper>.double-rule,.paper>.date,
+  .paper>.recipient-grid,.paper>.body-copy,.paper>.signatures{
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  .paper>.recipient-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important}
+  .paper>.recipient-grid table{width:100%!important;table-layout:fixed!important}
+  .paper>.body-copy{margin-left:0!important;margin-right:0!important;padding:0!important;text-align:justify!important;overflow-wrap:anywhere!important}
+  .paper>.body-copy p{max-width:100%!important;overflow-wrap:anywhere!important}
+  .paper>.fields{width:100%!important;max-width:100%!important;margin-left:0!important;table-layout:fixed!important}
+  .paper>.signatures{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+}
+
 </style>
 </head>
 <body>
