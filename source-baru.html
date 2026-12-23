@@ -591,6 +591,84 @@ html.force-mobile .editor>.page-stage>.paper{
     padding:25mm 30mm!important;overflow:visible!important;
   }
 }
+
+    /* FINAL UI: ruang kerja pengolah surat resmi mengikuti acuan */
+    :root{--ui-navy:#12396d;--ui-blue:#1260d5;--ui-border:#dce3ed;--ui-ink:#17243a}
+    html,body{font-family:Arial,Helvetica,sans-serif}
+    .app{grid-template-rows:56px minmax(0,1fr) 54px;background:#e9eef6}
+    .topbar{height:56px;min-height:56px;display:flex;align-items:center;gap:clamp(18px,4vw,62px);padding:0 22px;background:linear-gradient(110deg,#12396d,#0d2d57);color:#fff}
+    .brand{min-width:300px;font-size:19px;letter-spacing:-.25px}
+    .brand-mark{width:31px;height:34px;border-radius:6px;color:#1760c4;background:#fff}
+    .main-nav{gap:8px}
+    .nav-btn{height:40px;padding:0 16px;border-radius:7px;font-size:14px;font-weight:700}
+    .nav-btn.active{background:#075fe0;box-shadow:0 2px 6px #061b3d45}
+    .top-actions{gap:18px}
+    .top-actions button{width:30px;height:34px;border:0;border-radius:6px;background:transparent;color:#fff;font-size:22px}
+    .top-actions button:hover{background:#ffffff1c}
+    .workspace{grid-template-columns:250px minmax(0,1fr) 300px;min-height:0}
+    .left{padding:16px 15px 22px;background:#f4f7fc}
+    .new-doc{height:41px;margin:20px 0 24px;border-radius:7px;font-size:14px}
+    .side-heading{font-size:14px;color:#1b2940}
+    .component-list{gap:5px}
+    .component{height:36px;border-radius:6px;border-color:#e9edf4;font-size:13px;font-weight:600}
+    .component .ico{color:#243e62}
+    .quick{padding:7px 9px;border-radius:6px;font-size:13px}
+    .editor{grid-template-rows:54px 26px minmax(0,1fr);min-width:0}
+    .toolbar{gap:5px;padding:0 14px}
+    .tool{height:34px;min-width:32px;border-radius:5px}
+    .tool select{height:30px;font-size:14px;font-weight:600}
+    .ruler{height:26px;background:#fff;color:#4a5669;font-weight:600;letter-spacing:10px}
+    .page-stage{padding:10px 24px 30px;background:#e9eef6;justify-content:center}
+    .paper{width:760px;min-width:700px;min-height:1074px;padding:26px 50px 42px;background:#fff;border:1px solid #e1e6ee;box-shadow:0 3px 14px #1b34551f;font-family:"Times New Roman",Times,serif;font-size:16px;line-height:1.2}
+    .letterhead{min-height:100px}
+    .head-copy{font-family:"Times New Roman",Times,serif;font-size:21px;line-height:1.08}
+    .head-copy .address{font-size:15px;line-height:1.2}
+    .double-rule{border-top:5px double #111;margin:7px 0 12px}
+    .recipient-grid{gap:20px;min-height:112px}
+    .body-copy{margin-top:8px}
+    .signatures{margin-top:20px;gap:18px}
+    .right{background:#fff;border-left:1px solid #d7deea}
+    .right-tabs{height:48px}
+    .right-tab{font-size:14px}
+    .panel{padding:15px 16px}
+    .panel h3{font-size:14px;color:#17243a}
+    .setting-row{font-size:13px}
+    .setting-row select,.setting-row input{height:32px;border-radius:6px}
+    .signature-tools{gap:8px}
+    .signature-tools label{font-size:12px;font-weight:600}
+    .signature-tools .upload-btn{min-height:33px;border-radius:6px}
+    .bottom{height:54px;min-height:54px;padding:0 16px;gap:12px}
+    .status{font-size:12px}
+    .bottom-btn{height:36px;border-radius:6px;font-size:12px}
+    .bottom-btn.primary{background:#1260d5}
+    .bottom-btn.pdf{background:#e91f36;border-color:#e91f36}
+    @media(max-width:1200px){
+      .workspace{grid-template-columns:230px minmax(0,1fr) 280px}
+      .brand{min-width:240px;font-size:17px}
+      .topbar{gap:14px}
+      .nav-btn{padding:0 10px}
+      .paper{width:740px}
+    }
+    @media(max-width:900px){
+      .workspace{grid-template-columns:210px minmax(380px,1fr)}
+      .right{display:none}
+      .brand{min-width:215px}
+    }
+    @media(max-width:680px){
+      .topbar{padding:0 10px}
+      .brand{min-width:max-content;font-size:14px}
+      .main-nav{display:flex}
+      .nav-btn{padding:0 7px;font-size:10px}
+      .page-stage{justify-content:flex-start;padding:8px}
+      .paper{min-width:calc(100vw - 16px);width:calc(100vw - 16px);padding:18px 14px 24px}
+      .bottom{gap:8px;padding:0 9px}
+    }
+    @media print{
+      .topbar,.left,.right,.toolbar,.ruler,.bottom{display:none!important}
+      .app,.workspace,.editor,.page-stage{display:block!important;height:auto!important;overflow:visible!important;padding:0!important;background:#fff!important}
+      .paper{box-shadow:none!important;border:0!important;margin:0 auto!important;font-family:"Times New Roman",Times,serif!important}
+    }
+
 </style>
 </head>
 <body>
@@ -694,7 +772,7 @@ html.force-mobile .editor>.page-stage>.paper{
         <button type="button" class="upload-btn" id="centerStamp">Atur posisi stempel ke tengah</button>
         <button type="button" class="upload-btn" id="removeSignature">Hapus tanda tangan pejabat</button><button type="button" class="upload-btn" id="removeStamp">Hapus stempel pejabat</button>
         <div class="tool-note">Pilih kolom pejabat terlebih dahulu. Ukuran dan posisi diterapkan pada pejabat terpilih. Gambar disematkan ke dokumen sehingga ikut tersimpan pada draf dan hasil cetak/PDF.</div>
-      </div></section></div><div id="pagePanel" role="tabpanel" aria-labelledby="pageTab" hidden><section class="panel"><h3>Ukuran Kertas</h3><div class="setting-row"><label for="paperSize">Ukuran</label><select id="paperSize"><option value="a4">A4 (21,0 × 29,7 cm)</option><option value="f4" selected>F4 (21,5 × 33,0 cm)</option><option value="letter">Letter (21,6 × 27,9 cm)</option></select></div><div class="setting-row"><label for="orientation">Orientasi</label><select id="orientation"><option value="portrait">Potret</option><option value="landscape">Lanskap</option></select></div></section><section class="panel"><h3>Margin Halaman</h3><div class="setting-row"><label for="marginTop">Atas (cm)</label><input id="marginTop" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginRight">Kanan (cm)</label><input id="marginRight" type="number" min="0" max="10" step="0.1" value="3"></div><div class="setting-row"><label for="marginBottom">Bawah (cm)</label><input id="marginBottom" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginLeft">Kiri (cm)</label><input id="marginLeft" type="number" min="0" max="10" step="0.1" value="3"></div><button type="button" class="bottom-btn primary" id="applyPageSettings">Terapkan Pengaturan</button></section></div>
+      </div></section></div><div id="pagePanel" role="tabpanel" aria-labelledby="pageTab" hidden><section class="panel"><h3>Ukuran Kertas</h3><div class="setting-row"><label for="paperSize">Ukuran</label><select id="paperSize"><option value="a4" selected>A4 (21,0 × 29,7 cm)</option><option value="f4">F4 (21,5 × 33,0 cm)</option><option value="letter">Letter (21,6 × 27,9 cm)</option></select></div><div class="setting-row"><label for="orientation">Orientasi</label><select id="orientation"><option value="portrait">Potret</option><option value="landscape">Lanskap</option></select></div></section><section class="panel"><h3>Margin Halaman</h3><div class="setting-row"><label for="marginTop">Atas (cm)</label><input id="marginTop" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginRight">Kanan (cm)</label><input id="marginRight" type="number" min="0" max="10" step="0.1" value="3"></div><div class="setting-row"><label for="marginBottom">Bawah (cm)</label><input id="marginBottom" type="number" min="0" max="10" step="0.1" value="2.5"></div><div class="setting-row"><label for="marginLeft">Kiri (cm)</label><input id="marginLeft" type="number" min="0" max="10" step="0.1" value="3"></div><button type="button" class="bottom-btn primary" id="applyPageSettings">Terapkan Pengaturan</button></section></div>
     </aside>
   </main>
   <footer class="bottom">
