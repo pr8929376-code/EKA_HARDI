@@ -347,7 +347,7 @@
     <aside class="right">
       <div class="right-tabs" role="tablist" aria-label="Panel pengaturan"><button class="right-tab active" id="formatTab" type="button" role="tab" aria-selected="true" aria-controls="formatPanel">Format</button><button class="right-tab" id="pageTab" type="button" role="tab" aria-selected="false" aria-controls="pagePanel">Halaman</button></div>
       <div id="formatPanel" role="tabpanel" aria-labelledby="formatTab"><section class="panel"><h3>Perataan Teks</h3><div class="align-group"><button type="button" data-align="left" title="Rata kiri">☰</button><button type="button" data-align="center" title="Rata tengah">≡</button><button type="button" data-align="right" title="Rata kanan">☷</button><button type="button" data-align="justify" class="active" title="Rata kiri kanan">▤</button></div></section>
-      <section class="panel"><h3>Spasi</h3><div class="setting-row"><label for="lineSpacing">Jarak Baris</label><select id="lineSpacing"><option value="1.15">1,15</option><option value="1">1,0</option><option value="1.5">1,5</option><option value="2">2,0</option></select></div><div class="setting-row"><span>Jarak Paragraf</span><span></span></div><div class="setting-row"><span>Sebelum</span><input value="0 pt"><span>Sesudah</span><input value="6 pt"></div></section>
+      <section class="panel"><h3>Spasi</h3><div class="setting-row"><label for="lineSpacing">Jarak Baris</label><select id="lineSpacing"><option value="1.15">1,15</option><option value="1">1,0</option><option value="1.5">1,5</option><option value="2">2,0</option></select></div><div class="setting-row"><label for="paragraphBefore">Sebelum (pt)</label><input id="paragraphBefore" type="number" min="0" max="100" value="0"></div><div class="setting-row"><label for="paragraphAfter">Sesudah (pt)</label><input id="paragraphAfter" type="number" min="0" max="100" value="6"></div></section>
       <section class="panel"><h3>Indentasi</h3><div class="setting-row"><label for="indentLeft">Kiri</label><input id="indentLeft" type="number" min="0" max="10" step="0.1" value="0"></div><div class="setting-row"><label for="indentRight">Kanan</label><input id="indentRight" type="number" min="0" max="10" step="0.1" value="0"></div></section>
       <section class="panel"><h3>Titik Rata (Tab Stop)</h3><table class="tab-table"><tr><th>Posisi (cm)</th><th>Jenis</th></tr><tr><td>3,00</td><td>Titik-titik (……)</td></tr><tr><td>8,00</td><td>Titik-titik (……)</td></tr></table></section>
       <section class="panel"><h3>Kop Surat</h3><input id="crestFile" type="file" accept="image/*" hidden><div class="crest-card"><div class="crest-preview" id="crestPreview" aria-label="Pratinjau lambang daerah">♜</div><div class="mini-actions"><button type="button" id="changeCrest">♧ &nbsp;Ganti Gambar</button><button type="button" id="removeCrest">▤ &nbsp;Hapus</button></div></div></section>
@@ -373,7 +373,7 @@
     </aside>
   </main>
   <footer class="bottom">
-    <div class="status"><span>Halaman: 1 dari 1</span><span>Ukuran: A4 (21,0 × 29,7 cm)</span><span>Margin: Kiri 3,00 cm &nbsp; Kanan 3,00 cm &nbsp; Atas 2,50 cm &nbsp; Bawah 2,50 cm</span></div>
+    <div class="status"><span id="pageStatus">Halaman: 1 dari 1</span><span id="sizeStatus">Ukuran: A4 (21,0 × 29,7 cm)</span><span id="marginStatus">Margin: Kiri 3,00 cm &nbsp; Kanan 3,00 cm &nbsp; Atas 2,50 cm &nbsp; Bawah 2,50 cm</span></div>
     <div class="bottom-spacer"></div>
     <div class="zoom"><button type="button" id="zoomOut" aria-label="Perkecil">−</button><b id="zoomValue">100%</b><button type="button" id="zoomIn" aria-label="Perbesar">+</button></div>
     <button class="bottom-btn" type="button" id="saveDraft" title="Simpan draf di perangkat">▣</button><button class="bottom-btn" type="button" id="restoreDraft" title="Pulihkan draf">↻</button>
@@ -747,14 +747,28 @@
       document.getElementById("lineSpacing").addEventListener("change", event => {
         editor.style.lineHeight = event.target.value;
       });
-      const applyIndent = () => {
-        const left = Math.max(0, Number(document.getElementById("indentLeft").value) || 0);
-        const right = Math.max(0, Number(document.getElementById("indentRight").value) || 0);
-        editor.style.paddingLeft = (3 + left) + "cm";
-        editor.style.paddingRight = (3 + right) + "cm";
+      const selectedParagraph = () => {
+        restoreSelection();
+        const selection = window.getSelection();
+        let node = selection && selection.anchorNode;
+        if (node && node.nodeType === Node.TEXT_NODE) node = node.parentElement;
+        const block = node && node.closest ? node.closest("p,div,li,td,th") : null;
+        return block && editor.contains(block) ? block : null;
       };
-      document.getElementById("indentLeft").addEventListener("change", applyIndent);
-      document.getElementById("indentRight").addEventListener("change", applyIndent);
+      const applyParagraphSettings = () => {
+        const block = selectedParagraph();
+        if (!block) { alert("Pilih atau letakkan kursor pada paragraf yang akan diatur."); return; }
+        const before = Math.max(0,Number(document.getElementById("paragraphBefore").value)||0);
+        const after = Math.max(0,Number(document.getElementById("paragraphAfter").value)||0);
+        const left = Math.max(0,Number(document.getElementById("indentLeft").value)||0);
+        const right = Math.max(0,Number(document.getElementById("indentRight").value)||0);
+        block.style.marginTop = before + "pt";
+        block.style.marginBottom = after + "pt";
+        block.style.marginLeft = left + "cm";
+        block.style.marginRight = right + "cm";
+        rememberSelection();
+      };
+      ["paragraphBefore","paragraphAfter","indentLeft","indentRight"].forEach(id => document.getElementById(id).addEventListener("change",applyParagraphSettings));
       const archiveKey = "eka-hardi-documents-v1";
       const readArchive = () => {
         try { const value = JSON.parse(localStorage.getItem(archiveKey) || "[]"); return Array.isArray(value) ? value : []; }
@@ -909,6 +923,10 @@
         paper.style.paddingRight = document.getElementById("marginRight").value + "cm";
         paper.style.paddingBottom = document.getElementById("marginBottom").value + "cm";
         paper.style.paddingLeft = document.getElementById("marginLeft").value + "cm";
+        const margin = id => (Number(document.getElementById(id).value)||0).toFixed(2).replace(".",",");
+        const sizeNames = {a4:"A4 (21,0 × 29,7 cm)",f4:"F4 (21,5 × 33,0 cm)",letter:"Letter (21,6 × 27,9 cm)"};
+        document.getElementById("sizeStatus").textContent = "Ukuran: " + (sizeNames[paperSize.value] || sizeNames.a4) + (orientation.value === "landscape" ? " · Lanskap" : "");
+        document.getElementById("marginStatus").textContent = "Margin: Kiri " + margin("marginLeft") + " cm · Kanan " + margin("marginRight") + " cm · Atas " + margin("marginTop") + " cm · Bawah " + margin("marginBottom") + " cm";
       });
     })();
   </script>
