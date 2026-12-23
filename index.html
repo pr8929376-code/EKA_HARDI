@@ -275,6 +275,23 @@
     .paper table{max-width:100%}
     @media(max-width:680px){.workspace{grid-template-columns:190px minmax(360px,1fr)}.topbar{overflow-x:auto}.bottom{overflow-x:auto}.status{white-space:nowrap}}
 
+
+    /* Standar naskah korespondensi pemerintahan */
+    .paper{font-family:Arial,sans-serif;font-size:12pt;color:#111;line-height:1.15}
+    .paper [contenteditable],.paper p,.paper td,.paper th{font-family:Arial,sans-serif}
+    .paper .head-copy{font-family:Arial,sans-serif}
+    .top-actions button{border:0;background:transparent;color:#fff;font-size:23px;cursor:pointer;width:36px;height:36px;border-radius:8px}
+    .top-actions button:hover{background:#ffffff20}
+    .toolbar .tool{min-width:32px}
+    .toolbar .tool select{font-family:Arial,sans-serif}
+    .paper:focus{outline:none}
+    .paper table{font-size:inherit}
+    @media print{
+      @page{size:A4;margin:0}
+      .paper{font-family:Arial,sans-serif;font-size:12pt;box-shadow:none}
+      .paper .signatures{break-inside:avoid}
+    }
+
   </style>
 </head>
 <body>
@@ -287,7 +304,7 @@
       <button class="nav-btn">▤ &nbsp;Daftar Surat</button>
       <button class="nav-btn">⚙ &nbsp;Pengaturan</button>
     </nav>
-    <div class="top-actions"><span title="Bantuan">ⓘ</span><span title="Akun">♙</span></div>
+    <div class="top-actions"><button type="button" id="helpButton" title="Bantuan" aria-label="Bantuan">ⓘ</button><button type="button" id="accountButton" title="Pengaturan identitas desa" aria-label="Pengaturan identitas desa">♙</button></div>
   </header>
   <main class="workspace">
     <aside class="left">
@@ -320,7 +337,7 @@
         <button class="tool"><select id="fontFamily" aria-label="Jenis huruf"><option selected>Arial</option><option>Bookman Old Style</option><option>Times New Roman</option><option>Calibri</option></select></button>
         <button class="tool"><select id="fontSize" aria-label="Ukuran huruf"><option>12</option><option>11</option><option>14</option><option>16</option></select></button>
         <button class="tool" type="button" data-command="bold" title="Tebal"><b>B</b></button><button class="tool" type="button" data-command="italic" title="Miring"><i>I</i></button><button class="tool" type="button" data-command="underline" title="Garis bawah"><u>U</u></button><button class="tool" type="button" data-command="strikeThrough" title="Coret">S̶</button>
-        <button class="tool" type="button" data-command="foreColor" data-value="#c62828" title="Warna teks merah">A̲</button><button class="tool" type="button" data-command="removeFormat" title="Hapus format">🖉</button><span class="tool-sep"></span>
+        <button class="tool" type="button" data-command="foreColor" data-value="#c62828" title="Warna teks merah">A̲</button><button class="tool" type="button" data-command="hiliteColor" data-value="#fff176" title="Sorot teks kuning">🖍</button><button class="tool" type="button" data-command="removeFormat" title="Hapus format">⌫</button><span class="tool-sep"></span>
         <button class="tool" type="button" data-align="left" title="Rata kiri">☰</button><button class="tool" type="button" data-align="center" title="Rata tengah">≡</button><button class="tool" type="button" data-align="right" title="Rata kanan">☷</button><button class="tool" type="button" data-align="justify" title="Rata kiri kanan">↕</button><span class="tool-sep"></span>
         <button class="tool" type="button" data-command="insertUnorderedList" title="Daftar berpoin">☷</button><button class="tool" type="button" data-command="insertOrderedList" title="Daftar bernomor">☰</button><button class="tool" type="button" data-command="indent" title="Tambah indentasi">⇥</button><button class="tool" type="button" data-command="outdent" title="Kurangi indentasi">⇤</button>
       </div>
@@ -703,7 +720,7 @@
         button.addEventListener("click", () => {
           restoreSelection();
           const command = button.dataset.command;
-          if (command === "foreColor") document.execCommand(command, false, button.dataset.value);
+          if (command === "foreColor" || command === "hiliteColor") document.execCommand(command, false, button.dataset.value);
           else document.execCommand(command, false, null);
           rememberSelection();
         });
@@ -820,6 +837,8 @@
         window.print();
       });
       document.querySelector(".bottom-btn.primary:not(#applyPageSettings)").addEventListener("click", saveCurrentDocument);
+      document.getElementById("helpButton").addEventListener("click", () => alert("Panduan singkat: pilih template di menu Template, ubah isi pada kertas A4, atur pejabat dan stempel di panel Format, lalu Simpan atau Cetak. Untuk PDF pilih Simpan sebagai PDF pada dialog cetak."));
+      document.getElementById("accountButton").addEventListener("click", () => openDialog(document.getElementById("settingsDialog")));
       const templateDialog = document.getElementById("templateDialog");
       const documentsDialog = document.getElementById("documentsDialog");
       const templateContent = {
@@ -864,7 +883,17 @@
         const count = Math.max(1,Math.ceil(contentHeight/pageHeight));
         document.getElementById("pageStatus").textContent = "Halaman: " + count + " dari " + count;
       };
-      editor.addEventListener("input",refreshPageCount);
+      editor.addEventListener("input",() => {
+        refreshPageCount();
+        try { localStorage.setItem("eka-hardi-draft",editor.innerHTML); } catch (error) { /* Simpan manual tetap tersedia. */ }
+      });
+      editor.addEventListener("keydown",event => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+          event.preventDefault();
+          try { localStorage.setItem("eka-hardi-draft",editor.innerHTML); alert("Draf surat berhasil disimpan pada perangkat ini."); }
+          catch (error) { alert("Draf tidak dapat disimpan pada browser ini."); }
+        }
+      });
       const renderDocuments = () => {
         const list = document.getElementById("documentsList");
         list.replaceChildren();
