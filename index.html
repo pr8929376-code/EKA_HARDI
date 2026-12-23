@@ -1391,11 +1391,22 @@ html.force-mobile .editor>.page-stage>.paper{
         const sourcePaper = document.querySelector(".page-stage .paper");
         if (!sourcePaper) { alert("Lembar surat tidak ditemukan."); return; }
 
-        const sizeKey = document.getElementById("paperSize")?.value || "a4";
+        const sizeKey = document.getElementById("paperSize")?.value || "f4";
         const orientation = document.getElementById("orientation")?.value || "portrait";
         const dimensions = { a4:[210,297], f4:[215,330], letter:[216,279] };
-        let [pageWidth,pageHeight] = dimensions[sizeKey] || dimensions.a4;
+        let [pageWidth,pageHeight] = dimensions[sizeKey] || dimensions.f4;
         if (orientation === "landscape") [pageWidth,pageHeight] = [pageHeight,pageWidth];
+
+        const readMargin = (id, fallback) => {
+          const value = parseFloat(document.getElementById(id)?.value);
+          return Number.isFinite(value) && value >= 0 ? value * 10 : fallback;
+        };
+        const margins = {
+          top: readMargin("marginTop",25),
+          right: readMargin("marginRight",30),
+          bottom: readMargin("marginBottom",25),
+          left: readMargin("marginLeft",30)
+        };
 
         const paper = sourcePaper.cloneNode(true);
         paper.removeAttribute("contenteditable");
@@ -1403,38 +1414,54 @@ html.force-mobile .editor>.page-stage>.paper{
         paper.removeAttribute("aria-multiline");
         paper.removeAttribute("spellcheck");
         paper.querySelectorAll("[contenteditable]").forEach(node => node.removeAttribute("contenteditable"));
-        paper.querySelectorAll("[data-placeholder]").forEach(node => {
-          if (!node.textContent.trim()) node.textContent = "";
-        });
-
-        const computed = getComputedStyle(sourcePaper);
-        const pxToMm = value => (parseFloat(value) || 0) * 25.4 / 96;
-        const margins = {
-          top: Math.max(10, pxToMm(computed.paddingTop)),
-          right: Math.max(10, pxToMm(computed.paddingRight)),
-          bottom: Math.max(10, pxToMm(computed.paddingBottom)),
-          left: Math.max(10, pxToMm(computed.paddingLeft))
-        };
 
         const content = document.createElement("div");
         content.className = "pdf-letter-content";
         while (paper.firstChild) content.appendChild(paper.firstChild);
         paper.replaceChildren(content);
 
-        const css = Array.from(document.querySelectorAll("style")).map(node => node.textContent).join("\\n");
-        const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(node => node.outerHTML).join("\\n");
+        // Exclude all legacy print rules: several older @page declarations force A4
+        // and can create an extra blank page in mobile Chrome's PDF renderer.
+        const stripPrintRules = source => {
+          let css = source;
+          const removeAtRule = (input, marker) => {
+            let result = "", cursor = 0, found;
+            while ((found = input.indexOf(marker, cursor)) !== -1) {
+              result += input.slice(cursor, found);
+              const open = input.indexOf("{", found);
+              if (open < 0) { cursor = input.length; break; }
+              let depth = 1, pos = open + 1;
+              while (pos < input.length && depth) {
+                if (input[pos] === "{") depth++;
+                else if (input[pos] === "}") depth--;
+                pos++;
+              }
+              cursor = pos;
+            }
+            return result + input.slice(cursor);
+          };
+          css = removeAtRule(css, "@media print");
+          css = removeAtRule(css, "@page");
+          return css;
+        };
+        const css = Array.from(document.querySelectorAll("style"))
+          .map(node => stripPrintRules(node.textContent)).join("\\n");
+        const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
+          .map(node => node.outerHTML).join("\\n");
+
         const exportCSS = `
-          @page { size: ${pageWidth}mm ${pageHeight}mm; margin:0!important; }
-          html,body { display:block!important; width:${pageWidth}mm!important; min-width:0!important; max-width:${pageWidth}mm!important; height:auto!important; min-height:0!important; margin:0!important; padding:0!important; overflow:visible!important; background:#fff!important; }
+          @page { size: ${pageWidth}mm ${pageHeight}mm; margin:0; }
+          html, body { display:block!important; width:${pageWidth}mm!important; height:${pageHeight}mm!important; min-width:0!important; min-height:0!important; max-width:none!important; max-height:none!important; margin:0!important; padding:0!important; overflow:hidden!important; background:#fff!important; }
           body { -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }
-          .paper { display:block!important; position:relative!important; box-sizing:border-box!important; width:${pageWidth}mm!important; min-width:${pageWidth}mm!important; max-width:${pageWidth}mm!important; height:${pageHeight}mm!important; min-height:${pageHeight}mm!important; max-height:${pageHeight}mm!important; margin:0!important; padding:${margins.top}mm ${margins.right}mm ${margins.bottom}mm ${margins.left}mm!important; overflow:hidden!important; border:0!important; box-shadow:none!important; background:#fff!important; transform:none!important; break-after:auto!important; page-break-after:auto!important; break-before:auto!important; page-break-before:auto!important; font-family:"Times New Roman",Times,serif!important; color:#000!important; }
+          .paper { display:block!important; position:relative!important; box-sizing:border-box!important; width:${pageWidth}mm!important; min-width:${pageWidth}mm!important; max-width:${pageWidth}mm!important; height:${pageHeight}mm!important; min-height:${pageHeight}mm!important; max-height:${pageHeight}mm!important; margin:0!important; padding:0!important; overflow:hidden!important; border:0!important; box-shadow:none!important; background:#fff!important; transform:none!important; zoom:1!important; break-after:avoid!important; page-break-after:avoid!important; break-before:avoid!important; page-break-before:avoid!important; font-family:"Times New Roman",Times,serif!important; font-size:12pt!important; line-height:1.15!important; color:#000!important; }
           .pdf-letter-content { display:block!important; position:absolute!important; top:${margins.top}mm!important; left:${margins.left}mm!important; width:760px!important; margin:0!important; padding:0!important; transform-origin:top left!important; }
-          .letterhead { display:grid!important; grid-template-columns:120px 1fr!important; align-items:center!important; width:100%!important; }
-          .head-copy { text-align:center!important; }
-          .signatures { break-inside:avoid!important; page-break-inside:avoid!important; }
+          .letterhead { display:block!important; position:relative!important; width:100%!important; min-height:28mm!important; }
+          .letterhead .crest { position:absolute!important; left:0!important; top:50%!important; transform:translateY(-50%)!important; }
+          .letterhead .head-copy { display:block!important; width:100%!important; text-align:center!important; margin:0 auto!important; }
+          .letterhead .head-copy .address { text-align:center!important; }
+          .signatures,.sign-block,.stamp-overlay { break-inside:avoid!important; page-break-inside:avoid!important; }
           img { max-width:100%!important; print-color-adjust:exact!important; -webkit-print-color-adjust:exact!important; }
           * { caret-color:transparent!important; }
-          @media print { html,body { width:${pageWidth}mm!important; } .paper { break-after:auto!important; page-break-after:auto!important; } }
         `;
 
         const printWindow = window.open("", "_blank");
@@ -1462,24 +1489,22 @@ html.force-mobile .editor>.page-stage>.paper{
                 alert("Lembar surat gagal disiapkan. Muat ulang aplikasi dan coba kembali.");
                 return;
               }
-
               const pxPerMm = printPaper.getBoundingClientRect().width / pageWidth;
-              const availableWidth = (pageWidth - margins.left - margins.right) * pxPerMm;
-              const availableHeight = (pageHeight - margins.top - margins.bottom) * pxPerMm;
+              const availableWidth = Math.max(1,(pageWidth-margins.left-margins.right)*pxPerMm);
+              const availableHeight = Math.max(1,(pageHeight-margins.top-margins.bottom)*pxPerMm);
               const naturalWidth = printContent.scrollWidth || 760;
-              const naturalHeight = Math.max(printContent.scrollHeight, printContent.getBoundingClientRect().height, 1);
-              const scale = Math.min(availableWidth / naturalWidth, availableHeight / naturalHeight, 1);
+              const naturalHeight = Math.max(printContent.scrollHeight,printContent.getBoundingClientRect().height,1);
+              const scale = Math.min(availableWidth/naturalWidth,availableHeight/naturalHeight,1);
               printContent.style.transform = "scale(" + scale + ")";
-
               printWindow.focus();
               setTimeout(() => {
                 try { printWindow.print(); }
                 catch (error) { alert("Dialog simpan PDF tidak dapat dibuka. Silakan coba kembali."); }
-              }, 500);
+              },500);
             });
           };
           if (printWindow.document.readyState === "complete") prepareAndPrint();
-          else printWindow.addEventListener("load", prepareAndPrint, { once:true });
+          else printWindow.addEventListener("load",prepareAndPrint,{once:true});
         } catch (error) {
           printWindow.close();
           alert("Terjadi kesalahan saat menyiapkan PDF. Silakan muat ulang aplikasi dan coba kembali.");
